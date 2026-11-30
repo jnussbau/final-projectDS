@@ -65,13 +65,16 @@ wheat <- read_crops("wheat") |>
   mutate(wheat = `WHEAT, SPRING, DURUM - PRODUCTION, MEASURED IN BU` + 
            `WHEAT, WINTER - PRODUCTION, MEASURED IN BU` +
            `WHEAT, SPRING, (EXCL DURUM) - PRODUCTION, MEASURED IN BU`) |> 
-  select(year, state, county, stateID, countyID, wheat)
+  select(year, state, county, stateID, countyID, wheat) |> 
+  mutate(wheat_cost = 4.90 * wheat) # Crop Values 2025 Summary 02/26/2026
 
 soy <- read_crops("soybean") |> 
-  select(year, state, county, stateID, countyID, soybean = `SOYBEANS - PRODUCTION, MEASURED IN BU`)
+  select(year, state, county, stateID, countyID, soybean = `SOYBEANS - PRODUCTION, MEASURED IN BU`) |> 
+  mutate(soy_cost = 10.20 * soybean) # Crop Values 2025 Summary 02/26/2026
 
 corn <- read_crops("corn") |> 
-  select(year, state, county, stateID, countyID, corn = `CORN, GRAIN - PRODUCTION, MEASURED IN BU`)
+  select(year, state, county, stateID, countyID, corn = `CORN, GRAIN - PRODUCTION, MEASURED IN BU`) |> 
+  mutate(corn_cost = 4.10 * corn) #Crop Values 2025 Summary 02/26/2026
 
 crop_production <- wheat |> 
   full_join(corn, by = join_by(year, state, county, stateID, countyID)) |> 
@@ -115,7 +118,7 @@ mask_raster <- mask(crop_raster, vector)
 
 plot(mask_raster)
 
-vector$land_cover <- exactextractr::exact_extract(mask_raster, vector, 'majority') 
+#vector$land_cover <- exactextractr::exact_extract(mask_raster, vector, 'majority') 
 
 vector <- vector |> 
   mutate(land_cover = case_when(
