@@ -12,11 +12,22 @@ library(sf)
 library(raster)
 ```
 
+```{r counties}
+us_states <- st_read("data/raw/cb_2018_us_county_5m/cb_2018_us_county_5m.shp")
+
+lower_48 <- us_states |> 
+  filter(STATEFP != "15"& STATEFP != "11" & STATEFP != "02" & STATEFP != "72"
+         & STATEFP != "78" & STATEFP != "60" & STATEFP != "66" & STATEFP != "69"
+         & GEOID != "53055" & GEOID != "25019")
+
+st_write(lower_48, "data/clean/lower_48.shp")
+```
+
 
 ```{r, USDA swine data}
 clean_counties <- function(year) {
   read_csv(str_c("data/raw/swine-counties/counties_", year, ".csv"), show_col_types = F) |> 
-    select(county_ID = FIPS,
+    dplyr::select(county_ID = FIPS,
            county = NAME,
            state = STATE_NAME) |> 
     mutate(swine = TRUE, year = year) |> 
@@ -28,9 +39,13 @@ combined_counties <- list_rbind(map(2020:2025, clean_counties)) |>
               names_prefix = "swine_") |> 
   mutate(across(where(is.logical), ~if_else(is.na(.x), FALSE, .x)))
 
-write_csv(combined_counties, "data/clean/combined_counties.csv")
+combined_counties <- lower_48 |> 
+  left_join(combined_counties)
+
+st_write(combined_counties, "data/clean/combined_counties.shp")
 
 ```
+
 
 ```{r county climate data}
 read_climate <- function(variable) {
