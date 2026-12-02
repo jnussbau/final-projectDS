@@ -21,28 +21,79 @@ us_states <- st_read("../data/raw/cb_2018_us_county_5m/cb_2018_us_county_5m.shp"
 lower_48 <- us_states |> 
   filter(STATEFP != "15"& STATEFP != "11" & STATEFP != "02" & STATEFP != "72"
          & STATEFP != "78" & STATEFP != "60" & STATEFP != "66" & STATEFP != "69"
-         & GEOID != "53055" & GEOID != "25019")
+         & GEOID != "53055" & GEOID != "25019") |> 
+  select(GEOID)
 
 swine_years <- swine |> 
   pivot_longer(cols = c(swine_2020,swine_2021,swine_2022,swine_2023,swine_2024, swine_2025), names_to = "year", values_to = "swine") |>
   mutate(year = as.numeric(str_remove(year, "swine_")),
          county_ID = as.character(county_ID)) |> 
-  right_join(lower_48, join_by(county_ID == GEOID)) |> 
+  mutate(county_ID = if_else(str_length(county_ID) == 4, str_c("0", county_ID), county_ID)) |> 
+  right_join(lower_48, join_by(county_ID == GEOID)) 
+
+write.csv(swine_years, "../data/clean/swine_years.csv")
+
+# creating training test split
+swine_train <- swine_years |>
+  filter(year != 2025) |> 
+  st_as_sf(sf_column_name = "geometry") |>
+  as(Class ="Spatial")
+
+swine_test <- swine_years |> 
+  filter(year == 2025)|> 
   st_as_sf(sf_column_name = "geometry") |> 
   as(Class ="Spatial")
 ```
 
 ```{r}
-# Fix this
-nb <- poly2nb(swine_years, queen = TRUE)
+nb <- poly2nb(swine_train, queen = TRUE)
 listW <- nb2listw(nb, style = 'W')
 
-nc_sar_lag <- lagsarlm(formula = log(swine+1) ~ year, data = swine_years, listw = listW, type="lag", method = "LU")
+# nc_sar_lag <- lagsarlm(formula = swine ~ year, data = swine_train, listw = listW, type="lag", method = "LU")
+# 
+# summary(nc_sar_lag)
 # LU added because it took too long
 ```
 
 ```{r}
-swine$sar_lag <- exp(fitted(nc_sar_lag))
-
-mapview(nb, zcol = "sar_lag")
+# nbtest <- poly2nb(swine_test, queen = TRUE)
+# 
+# testlistw <- nb2listw(nbtest, style = 'W')
+# 
+# swine_test$predictions <- predict(nc_sar_lag, newdata = swine_test, listw = testlistw)
+# 
+# swine_test <- st_as_sf(swine_test)
 ```
+
+```{r}
+# ggplot()+
+#   geom_sf(data = swine_test_df, aes(fill = prediction))
+```
+
+## Using Spatial Error Model
+```{r}
+nc_sar_error = spautolm(formula = swine ~ year, data = swine_train, listw = listW, family = "SAR", method = "LU")
+```
+
+```{r}
+nbtest <- poly2nb(swine_test, queen = TRUE)
+
+testlistw <- nb2listw(nbtest, style = 'W')
+
+swine_train$sar_error_pred <- fitted(nc_sar_error)
+
+swine_train <- st_as_sf(swine_train)
+
+swine_train %>%
+  ggplot()+
+  geom_sf(aes(fill = sar_error_pred)) +
+  labs(title='Predictions from SAR error Model',fill = 'Swine Prescence') +
+  scale_fill_gradient(low = 'lightgrey', high='red')+
+  theme_classic()
+```
+
+```{r}
+# Building model with landcover data
+landcover <- st_read("../data/clean/land_cover/land_cover.shp")
+```
+
