@@ -42,7 +42,15 @@ combined_counties <- list_rbind(map(2020:2025, clean_counties)) |>
 combined_counties <- lower_48 |> 
   left_join(combined_counties)
 
-st_write(combined_counties, "data/clean/combined_counties.shp")
+combined_counties_long <- combined_counties |> 
+  pivot_longer(cols = c(swine_2020,swine_2021,swine_2022,swine_2023,swine_2024, swine_2025), names_to = "year", values_to = "swine") |>
+  mutate(year = as.numeric(str_remove(year, "swine_")),
+         county_ID = as.character(county_ID)) |> 
+  mutate(county_ID = if_else(str_length(county_ID) == 4, str_c("0", county_ID), county_ID)) 
+
+st_write(combined_counties, "data/clean/combined_counties.shp", delete_dsn = T)
+st_write(combined_counties_long, "data/clean/combined_counties_long.shp", delete_dsn = T)
+
 
 ```
 

@@ -71,6 +71,7 @@ listW <- nb2listw(nb, style = 'W')
 ```
 
 ## Using Spatial Error Model
+
 ```{r}
 nc_sar_error = spautolm(formula = swine ~ year, data = swine_train, listw = listW, family = "SAR", method = "LU")
 ```
@@ -96,4 +97,3 @@ swine_train %>%
 # Building model with landcover data
 landcover <- st_read("../data/clean/land_cover/land_cover.shp")
 ```
-
