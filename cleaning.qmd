@@ -160,5 +160,7 @@ vector <- vector |>
 
 st_write(vector |> dplyr::select(land_cover), "data/clean/land_cover/land_cover.shp")
 
+library(sf)
+st_crs(st_read("data/clean/land_cover/land_cover.shp"))
 ```
 
