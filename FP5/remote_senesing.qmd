@@ -1,0 +1,61 @@
+---
+title: "NDVI data collection"
+format: html
+editor: visual
+---
+
+Using the modisfast package to extract data for land cover change.
+
+```{r}
+library(modisfast)
+library(tidyverse)
+library(sf)
+library(terra)
+```
+
+```{r}
+Sys.setenv(EARTHDATA_TOKEN = "eyJ0eXAiOiJKV1QiLCJvcmlnaW4iOiJFYXJ0aGRhdGEgTG9naW4iLCJzaWciOiJlZGxqd3RwdWJrZXlfb3BzIiwiYWxnIjoiUlMyNTYifQ.eyJ0eXBlIjoiVXNlciIsInVpZCI6Im50aG9ybiIsInN1YiI6Im50aG9ybiIsImV4cCI6MTgwMTQ5OTM2NywiaWF0IjoxNzk2MzE1MzY3LCJpc3MiOiJodHRwczovL3Vycy5lYXJ0aGRhdGEubmFzYS5nb3YiLCJpZGVudGl0eV9wcm92aWRlciI6ImVkbF9vcHMiLCJhY3IiOiJlZGwiLCJhc3N1cmFuY2VfbGV2ZWwiOjN9.bJCX-UeB_NlW1vxLnseNA64hNDCEFUCFArQ5A0C1-VEB_BuyFdyfwUmzNJOwILlY_uohfGSmwfcBYaWMvyx38qYhgOQ-g6NRWudcP47qlAaJXmvnzdhSY9s3RIjToa966-uTawkVK3SaCNdgoDKCBoG6WGqeRY_t7UwZI4sx5DC-RQsm7TDm_IycI7dls4Of5-yOJ7mizTu_7uxPlXusU8l10euXkvav61AqMqouYQu-2p9twXCEW_MmaN46R54cwWuUxlcWF1KwyQYSqSrKQTkNfOs0DEyhVPFpdcNcvHLkY2do4hpg7-TDs3Wzxb9V57ZALcbpBBMV_fHANvOGAg")
+```
+
+```{r}
+roi <- st_as_sf(st_read("../data/clean/country.shp"))|>
+  st_zm(drop = TRUE, what = "ZM") |>   # Drop hidden Z/M dimensions if present
+  st_transform(4326) |>                # Ensure WGS84 (lat/lon)
+  st_cast("POLYGON") |>                # Force MULTIPOLYGON -> POLYGON
+  dplyr::mutate(id = as.character(dplyr::row_number())) # Add required unique ID
+time_range <- as.Date("2020-06-01")
+```
+
+```{r}
+mf_list_collections()
+mf_list_variables("MCD43A4.061")
+
+collection <- "MCD43A4.061"
+variables <- "BRDF_Albedo_Band_Mandatory_Quality_Band1"
+```
+
+```{r}
+urls <- mf_get_url(
+  collection = collection,
+  variables = variables,
+  roi = roi,
+  time_range = time_range,
+  verbose = "debug"
+)
+```
+
+```{r}
+res_dl <- mf_download_data(urls, 
+                           parallel = TRUE, 
+                           num_workers = 3)
+
+
+# And finally, import the data in R as a terra::SpatRaster object using the function mf_import_data()
+r <- mf_import_data(
+  path = dirname(res_dl$destfile[1]),
+  collection = collection,
+  proj_epsg = 4326,
+  roi_mask = roi
+)
+```
+

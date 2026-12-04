@@ -95,5 +95,68 @@ swine_train %>%
 
 ```{r}
 # Building model with landcover data
-landcover <- st_read("../data/clean/land_cover/land_cover.shp")
+land_swine<-st_read("../data/clean/land_swine.shp")
 ```
+
+```{r}
+land_swine_modified <- land_swine |> 
+  mutate(year_2020 = year - 2020 ) |> 
+  st_as_sf(sf_column_name = "geometry") |>
+  as(Class ="Spatial")
+
+nb <- poly2nb(land_swine_modified, queen = TRUE)
+listW <- nb2listw(nb, style = 'W')
+
+nc_sar_error = errorsarlm(formula = swine ~ year_2020 + land_cover, data = land_swine_modified, listw = listW)
+
+land_swine_modified$sar_error_pred <- fitted(nc_sar_error)
+```
+
+```{r}
+prediction_data <- land_swine_modified |>
+  st_as_sf() |> 
+  filter(year == 2025) |> 
+  mutate(year = if_else(year == 2025, 2026, 0),
+         year_2020 = if_else(year == 2026, 6, 0)) |> 
+  select(-swine, - sar_error_pred)
+
+prediction_data$prediction<- log(predict(nc_sar_error, newdata = prediction_data))
+
+land_swine_modified <- st_as_sf(land_swine_modified)
+
+prediction_data <- st_as_sf(prediction_data)
+
+summary(nc_sar_error)
+
+prediction_data %>%
+  ggplot()+
+  geom_sf(aes(fill = prediction)) +
+  labs(title='Predictions from SAR error Model',fill = 'Swine Prescence') +
+  scale_fill_gradient(low = 'lightgrey', high='red')+
+  theme_classic()
+```
+
+```{r}
+# Making a visualization to show which counties are most likely to gain feral swine and which counties are most likely to loose feral swine
+gain_counties <- land_swine_modified |>
+  filter(year == 2025, swine != 1, !is.na(county)) |>
+  arrange(desc(sar_error_pred)) |> 
+  head(5)
+
+loss_counties <- land_swine_modified |> 
+  filter(year == 2025, swine ==1 , !is.na(county)) |>
+  arrange(sar_error_pred) |>
+  mutate(case_when())
+  head(5)
+
+geom_bar()
+```
+
+
+```{r}
+# Saving the predictions for mapping
+st_write(land_swine_modified, "../data/clean/predictions_landcover.shp", delete_dsn = T)
+
+st_write(prediction_data, "../data/clean/predictions_landcover_test.shp", delete_dsn = T)
+```
+
