@@ -82,6 +82,7 @@ nbtest <- poly2nb(swine_test, queen = TRUE)
 testlistw <- nb2listw(nbtest, style = 'W')
 
 swine_train$sar_error_pred <- fitted(nc_sar_error)
+swine_test$pred <- spatialreg:::predict.Sarlm(nc_sar_error)
 
 swine_train <- st_as_sf(swine_train)
 
@@ -107,7 +108,7 @@ land_swine_modified <- land_swine |>
 nb <- poly2nb(land_swine_modified, queen = TRUE)
 listW <- nb2listw(nb, style = 'W')
 
-nc_sar_error = errorsarlm(formula = swine ~ year_2020 + land_cover, data = land_swine_modified, listw = listW)
+nc_sar_error = errorsarlm(formula = swine ~ year_2020 + land_cover, data = land_swine_modified, listw = listW, method = "LU", control = list(returnHcov = FALSE))
 
 land_swine_modified$sar_error_pred <- fitted(nc_sar_error)
 ```
@@ -120,7 +121,10 @@ prediction_data <- land_swine_modified |>
          year_2020 = if_else(year == 2026, 6, 0)) |> 
   select(-swine, - sar_error_pred)
 
-prediction_data$prediction<- log(predict(nc_sar_error, newdata = prediction_data))
+nb <- poly2nb(prediction_data, queen = TRUE)
+listW <- nb2listw(nb, style = 'W')
+
+prediction_data$prediction<- spatialreg:::predict.Sarlm(nc_sar_error, newdata = prediction_data, listw = listw, pred.type = "trend")
 
 land_swine_modified <- st_as_sf(land_swine_modified)
 
