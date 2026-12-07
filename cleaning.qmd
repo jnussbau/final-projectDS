@@ -64,10 +64,15 @@ read_climate <- function(variable) {
     select(ID, ID3, county, state, all_of(variable))
 }
 
+states <- tigris::states() |> st_drop_geometry() |> select(GEOID, name = NAME)
+
 climate <- read_climate("temp2125") |> 
   left_join(read_climate("dailymin2125")) |> 
   left_join(read_climate("dailymax2125")) |> 
-  left_join(read_climate("precip2125"))
+  left_join(read_climate("precip2125")) |> 
+  left_join(states, by = join_by(state == name)) |> 
+  mutate(GEOID = str_c(GEOID, ID3)) |> 
+  select(GEOID, where(is.numeric))
 
 write_csv(climate, "data/clean/climate_county.csv")
 ```
