@@ -23,6 +23,7 @@ roi <- st_as_sf(st_read("../data/clean/country.shp"))|>
   st_transform(4326) |>                # Ensure WGS84 (lat/lon)
   st_cast("POLYGON") |>                # Force MULTIPOLYGON -> POLYGON
   dplyr::mutate(id = as.character(dplyr::row_number())) # Add required unique ID
+
 time_range <- as.Date("2020-06-01")
 ```
 
@@ -58,4 +59,3 @@ r <- mf_import_data(
   roi_mask = roi
 )
 ```
-
