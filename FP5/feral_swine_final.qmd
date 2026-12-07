@@ -1,0 +1,49 @@
+---
+title: "final_presentation"
+author: "Jack & Nico"
+format: html
+editor: visual
+---
+```{r}
+#| include: false
+library(tidyverse)
+```
+
+# Introduction
+
+# Data Sources
+
+For our swine data, we contacted Micheal Glow, a wildlife biologist from the United States Department of Agriculture's (USDA) National Feral Swine Damage Management Program, for access to data on feral swine. After talking with him, we acquired six csv files of swine presence data.
+
+```{r}
+# Example of  the swine csvs we got from the USDA's National Feral Swine Damage Management Program
+head(read_csv("../data/raw/swine-counties/counties_2020.csv", show_col_types = FALSE))
+```
+
+
+Each file has all the counties listed that had reports of feral swine for a given year. Other counties that did not have reports of feral swine did not have data shown in the csvs. The csvs include object ids, state FIPS codes, county FIPS codes, names of the state and county, and if the county had swine present (this data was included in some of the files, but not in all of them).
+
+We downloaded our weather data from the National Oceanic and Atmospheric Administration (NOAA). We took four different data sets: daily maximum temperature, daily minimum temperature, average temperature, and precipitation data.
+
+```{r}
+#| echo: false
+head(read_csv("../data/raw/dailymax2125.csv", show_col_types = FALSE))
+head(read_csv("../data/raw/dailymin2125.csv", show_col_types = FALSE))
+head(read_csv("../data/raw/temp2125.csv", show_col_types = FALSE))
+head(read_csv("../data/raw/precip2125.csv", show_col_types = FALSE))
+```
+
+Each row in each table represents an average of that weather 
+
+# Data Exploration
+
+# Data Cleaning and Formatting
+
+# Model Building
+
+# Anaylsis
+
+# Take aways
+
+# Conclusion
+
