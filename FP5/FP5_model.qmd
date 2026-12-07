@@ -150,7 +150,8 @@ combined <- land_swine |>
   mutate(year_2020 = year - 2020) |> 
   filter(!is.na(dailymax2125))
 
-lm_mod <- lm(swine ~ dailymax2125 + precip2125 + land_cover + year_2020, data = combined)
+lm_mod <- glm(swine ~ dailymax2125 + precip2125 + land_cover + year_2020, data = combined,
+              family = binomial())
 
 combined |> 
   mutate(lm_pred = predict(lm_mod)) |> 
@@ -164,16 +165,17 @@ nb <- poly2nb(combined, queen = TRUE)
 listW <- nb2listw(nb, style = 'W')
 
 sar_mod <- errorsarlm(
-  swine ~ dailymax2125 + precip2125 + land_cover, 
+  swine ~ dailymax2125 + precip2125 + land_cover + year_2020, 
   data = combined, listw = listW, method = "LU")
 
 combined |> 
   mutate(sar_pred = as.numeric(predict(sar_mod))) |> 
+  filter(year == 2021) |> 
   ggplot(aes(fill = sar_pred)) +
   geom_sf()
 
 combined |> 
-  mutate(year_2020 = 7) |> 
+  mutate(year_2020 = 1000) |> 
   mutate(sar_pred = as.numeric(predict(sar_mod))) |> 
    ggplot(aes(fill = sar_pred)) +
   geom_sf()
