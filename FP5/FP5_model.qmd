@@ -1,7 +1,6 @@
 ---
 title: "FP5"
 format: html
-editor: visual
 ---
 
 ```{r}
@@ -14,16 +13,12 @@ library(mapview)
 ```{r}
 # importing data
 swine <- read.csv("../data/clean/spatial_swine.csv")
-us_states <- st_read("../data/raw/cb_2018_us_county_5m/cb_2018_us_county_5m.shp")
+lower_48 <- st_read("../data/clean/lower_48.shp") |> select(GEOID)
+climate <- read_csv("../data/clean/climate_county.csv")
+land_swine <- st_read("../data/clean/land_swine.shp")
 ```
 
 ```{r}
-lower_48 <- us_states |> 
-  filter(STATEFP != "15"& STATEFP != "11" & STATEFP != "02" & STATEFP != "72"
-         & STATEFP != "78" & STATEFP != "60" & STATEFP != "66" & STATEFP != "69"
-         & GEOID != "53055" & GEOID != "25019") |> 
-  select(GEOID)
-
 swine_years <- swine |> 
   pivot_longer(cols = c(swine_2020,swine_2021,swine_2022,swine_2023,swine_2024, swine_2025), names_to = "year", values_to = "swine") |>
   mutate(year = as.numeric(str_remove(year, "swine_")),
@@ -95,36 +90,30 @@ swine_train %>%
 ```
 
 ```{r}
-# Building model with landcover data
-land_swine<-st_read("../data/clean/land_swine.shp")
-```
+land_swine <- land_swine |> 
+  mutate(year_2020 = year - 2020 )
 
-```{r}
-land_swine_modified <- land_swine |> 
-  mutate(year_2020 = year - 2020 ) |> 
-  st_as_sf(sf_column_name = "geometry") |>
-  as(Class ="Spatial")
-
-nb <- poly2nb(land_swine_modified, queen = TRUE)
+nb <- poly2nb(land_swine, queen = TRUE)
 listW <- nb2listw(nb, style = 'W')
 
-nc_sar_error = errorsarlm(formula = swine ~ year_2020 + land_cover, data = land_swine_modified, listw = listW, method = "LU", control = list(returnHcov = FALSE))
+mod1 = errorsarlm(formula = swine ~ year_2020 + land_cover, 
+                        data = land_swine_modified, listw = listW, method = "LU")
 
-land_swine_modified$sar_error_pred <- fitted(nc_sar_error)
+land_swine$sar_error_pred <- fitted(nc_sar_error)
 ```
 
 ```{r}
-prediction_data <- land_swine_modified |>
-  st_as_sf() |> 
+prediction_data <- land_swine |>
   filter(year == 2025) |> 
   mutate(year = if_else(year == 2025, 2026, 0),
          year_2020 = if_else(year == 2026, 6, 0)) |> 
-  select(-swine, - sar_error_pred)
+  select(GEOID, year_2020, land_cover)
 
-nb <- poly2nb(prediction_data, queen = TRUE)
-listW <- nb2listw(nb, style = 'W')
+# nb <- poly2nb(prediction_data, queen = TRUE)
+# listW <- nb2listw(nb, style = 'W')
 
-prediction_data$prediction<- spatialreg:::predict.Sarlm(nc_sar_error, newdata = prediction_data, listw = listw, pred.type = "trend")
+prediction_data$prediction <- predict(nc_sar_error, 
+                                      newdata = prediction_data, listw = listW)
 
 land_swine_modified <- st_as_sf(land_swine_modified)
 
@@ -153,14 +142,48 @@ loss_counties <- land_swine_modified |>
   mutate(case_when())
   head(5)
 
-geom_bar()
+```
+
+```{r}
+combined <- land_swine |> 
+  left_join(climate, by = join_by(GEOID)) |> 
+  mutate(year_2020 = year - 2020) |> 
+  filter(!is.na(dailymax2125))
+
+lm_mod <- lm(swine ~ dailymax2125 + precip2125 + land_cover + year_2020, data = combined)
+
+combined |> 
+  mutate(lm_pred = predict(lm_mod)) |> 
+  ggplot(aes(fill = lm_pred)) +
+  geom_sf()
 ```
 
 
 ```{r}
+nb <- poly2nb(combined, queen = TRUE)
+listW <- nb2listw(nb, style = 'W')
+
+sar_mod <- errorsarlm(
+  swine ~ dailymax2125 + precip2125 + land_cover, 
+  data = combined, listw = listW, method = "LU")
+
+combined |> 
+  mutate(sar_pred = as.numeric(predict(sar_mod))) |> 
+  ggplot(aes(fill = sar_pred)) +
+  geom_sf()
+
+combined |> 
+  mutate(year_2020 = 7) |> 
+  mutate(sar_pred = as.numeric(predict(sar_mod))) |> 
+   ggplot(aes(fill = sar_pred)) +
+  geom_sf()
+```
+
+
+
+```{r}
 # Saving the predictions for mapping
-st_write(land_swine_modified, "../data/clean/predictions_landcover.shp", delete_dsn = T)
+st_write(land_swine, "../data/clean/predictions_landcover.shp", delete_dsn = T)
 
 st_write(prediction_data, "../data/clean/predictions_landcover_test.shp", delete_dsn = T)
 ```
-
