@@ -9,38 +9,17 @@ format: html
 #| warning: FALSE
 
 library(tidyverse)
+library(sf)
   
-read_crops <- function(crop) {
-  read_csv(str_c("data/raw/", crop, ".csv")) |> 
-    filter(Period == "YEAR", County != "OTHER COUNTIES") |> 
-    select(year = Year, state = State, county = County,
-           stateID = `State ANSI`, countyID = `County ANSI`,
-           `Data Item`, Value) |> 
-    pivot_wider(names_from = `Data Item`, values_from = Value)
-}
-  
-wheat <- read_crops("wheat") |> 
-  select(year, state, county, stateID, countyID, contains("PRODUCTION")) |> 
-  mutate(across(where(is.numeric), ~if_else(is.na(.x), 0, .x))) |> 
-  mutate(wheat = `WHEAT, SPRING, DURUM - PRODUCTION, MEASURED IN BU` + 
-           `WHEAT, WINTER - PRODUCTION, MEASURED IN BU` +
-           `WHEAT, SPRING, (EXCL DURUM) - PRODUCTION, MEASURED IN BU`) |> 
-  select(year, state, county, stateID, countyID, wheat)
+land_swine <- read_sf("data/clean/land_swine.shp") |> 
+  left_join(read_csv("data/clean/climate_county.csv"), by = join_by(GEOID)) |> 
+  mutate(swine = if_else(swine == 1, "Swine", "No Swine"))
 
-soy <- read_crops("soybean") |> 
-  select(year, state, county, stateID, countyID, soybean = `SOYBEANS - PRODUCTION, MEASURED IN BU`)
+land_swine |> 
+  ggplot(aes(x = dailymin2125, y = factor(swine))) +
+  geom_boxplot()
 
-corn <- read_crops("corn") |> 
-  select(year, state, county, stateID, countyID, corn = `CORN, GRAIN - PRODUCTION, MEASURED IN BU`)
+
 ```
 
-```{r}
-crop_production <- wheat |> 
-  full_join(corn, by = join_by(year, state, county, stateID, countyID)) |> 
-  full_join(soy, by = join_by(year, state, county, stateID, countyID)) |> 
-  mutate(fullID = str_c(stateID, countyID)) |> 
-  mutate(across(where(is.numeric), ~if_else(is.na(.x), 0, .x)))
-
-write_csv(crop_production, "data/clean/crop_production.csv")
-```
 
