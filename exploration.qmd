@@ -19,7 +19,19 @@ land_swine |>
   ggplot(aes(x = dailymin2125, y = factor(swine))) +
   geom_boxplot()
 
+counties <- tigris::counties() |> 
+  filter(STATEFP != "15"& STATEFP != "11" & STATEFP != "02" & STATEFP != "72"
+         & STATEFP != "78" & STATEFP != "60" & STATEFP != "66" & STATEFP != "69")
 
+states <- tigris::states() |> 
+  filter(STATEFP != "15"& STATEFP != "11" & STATEFP != "02" & STATEFP != "72"
+         & STATEFP != "78" & STATEFP != "60" & STATEFP != "66" & STATEFP != "69")
+
+
+ggplot(counties) +
+  geom_sf(color = "#aaaaaa", fill = NA) +
+    geom_sf(data = states, color = "black", fill = NA) +
+  ggthemes::theme_map()
 ```
 
 

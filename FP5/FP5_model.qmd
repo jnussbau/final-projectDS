@@ -155,8 +155,13 @@ lm_mod <- glm(swine ~ dailymax2125 + precip2125 + land_cover + year_2020, data =
 
 combined |> 
   mutate(lm_pred = predict(lm_mod)) |> 
-  ggplot(aes(fill = lm_pred)) +
-  geom_sf()
+  filter(year_2020 == 5) |> 
+  ggplot() +
+  geom_sf(aes(fill = lm_pred)) +
+  geom_sf(data  = land_swine |> spatialEco::sf_dissolve("swine"), 
+          color = "navy", aes(fill = swine)) +
+  scale_fill_gradient(low = "white", high = "maroon") +
+  ggthemes::theme_map()
 ```
 
 
