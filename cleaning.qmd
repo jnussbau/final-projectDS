@@ -16,11 +16,27 @@ library(raster)
 us_states <- st_read("data/raw/cb_2018_us_county_5m/cb_2018_us_county_5m.shp")
 
 lower_48 <- us_states |> 
+  left_join(tigris::states() |> st_drop_geometry() |> dplyr::select(GEOID, state = NAME),
+            by = join_by(STATEFP == GEOID)) |> 
   filter(STATEFP != "15"& STATEFP != "11" & STATEFP != "02" & STATEFP != "72"
          & STATEFP != "78" & STATEFP != "60" & STATEFP != "66" & STATEFP != "69"
          & GEOID != "53055" & GEOID != "25019")
 
 st_write(lower_48, "data/clean/lower_48.shp", delete_dsn = T)
+```
+```{r, damages}
+
+damages <- lower_48 |> 
+  mutate(full = str_c(NAME, ", ", state)) |>
+  dplyr::select(full) |> 
+  left_join(read_csv("data/raw/swine-management.csv") |> 
+               mutate(county = str_remove(`County Name`, " County"),
+                      county = str_remove(county, " Parish"),
+                      full = str_c(county, ", ", State)), 
+             by = join_by(full)) |> 
+  filter(!is.na(county))
+
+st_write(damages, "data/clean/swine_management/swine_management.shp")
 ```
 
 
