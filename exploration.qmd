@@ -33,5 +33,13 @@ ggplot(counties) +
     geom_sf(data = states, color = "black", fill = NA) +
   ggthemes::theme_map()
 ```
+```{r}
+damages <- st_read("data/clean/swine_management/swine_management.shp")
+
+damages |> 
+  group_by(Traps) |> 
+  summarise(before = mean(Procdb),
+            after = mean(Procda))
+```
 
 

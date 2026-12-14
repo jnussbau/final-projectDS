@@ -34,9 +34,14 @@ damages <- lower_48 |>
                       county = str_remove(county, " Parish"),
                       full = str_c(county, ", ", State)), 
              by = join_by(full)) |> 
-  filter(!is.na(county))
+  filter(!is.na(county)) |> 
+  mutate(before = as.numeric(str_remove(`Percent of crops damaged before`, "%")),
+         after = as.numeric(str_remove(`Percent of crops damaged after`, "%"))) |> 
+  dplyr::select(county, state = State, prev_yr_damages = `State Previous Damages per year`,
+         before, after, traps = Traps, aerial = `Aerial Removal`, shooting = Shooting,
+         cost = `Project Cost`)
 
-st_write(damages, "data/clean/swine_management/swine_management.shp")
+st_write(damages, "data/clean/swine_management/swine_management.shp", delete_dsn = T)
 ```
 
 
