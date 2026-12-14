@@ -37,10 +37,27 @@ ggplot(counties) +
 damages <- st_read("data/clean/swine_management/swine_management.shp")
 
 damages |> 
-    pivot_longer(cols = c(before, after), values_to = "value", names_to = "time") |> 
-  
-    ggplot(aes(x = aerial, y = value, color = time)) +
-  geom_boxplot()
+    group_by(aerial) |> 
+    summarise(before = mean(before),
+              after = mean(after)) |> 
+  pivot_longer(cols = aerial, names_to = "treatment", values_to = "yes") |> 
+  rbind(
+    damages |> 
+    group_by(traps) |> 
+    summarise(before = mean(before),
+              after = mean(after)) |> 
+  pivot_longer(cols = traps, names_to = "treatment", values_to = "yes")
+  ) |> 
+  rbind(
+    damages |> 
+    group_by(shooting) |> 
+    summarise(before = mean(before),
+              after = mean(after)) |> 
+  pivot_longer(cols = shooting, names_to = "treatment", values_to = "yes")
+  ) |> 
+  pivot_longer(cols = c(before, after), names_to = "time", values_to = "damage") |> 
+  ggplot(aes(x = time, y = damage, color = treatment)) +
+  geom_point()
 ```
 
 
