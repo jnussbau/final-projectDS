@@ -48,11 +48,19 @@ Additionally, to learn more about the different land types that the feral swine 
 
 **Insert Raster Image Here**
 
-For the purpose of mapping our results, we got shape files of the counties of the United States from the United States Census Bureau. These
-
 Finally, to explore removal efforts, we have data from the USDA Feral Swine Eradication and Control Pilot Program Final Report. The USDA initiated its Feral Swine Eradication and Control Pilot Program in 2020 and the report was published in 2025, which aligns well with the data we received from the USDA's National Feral Swine Damage Management Program. The Pilot Program Report is distributed in a PDF which does not include a table of the data. To be able to use this data, we read through the file and manually recorded the data using Google Sheets, then exported the data as a CSV.
 
-**Insert Table Here**
+```{r}
+#| echo: false
+gt(head(read_csv("../data/raw/swine-management.csv", show_col_types = FALSE)))
+```
+
+
+The data includes every county that was included in the program along with the state name, the total amount of crop damage in USD recorded in the state before the program, the percent of crops that were damaged in the study area before the program, the percent of crops that were damaged in the study area after the program, whether the program used traps as a method of removal/management, whether the program used aerial removal (shooting swine from helicopters) as a method of removal/management, whether the program used shooting as a method of removal/management, and the total costs allocated to the program within the study area.
+
+For the purpose of mapping our results, we got shape files of the counties of the United States from the United States Census Bureau. We joined these files with similar columns from our other data sets to create new shape files with the nessisary data for evaluation.
+
+
 
 # Data Exploration
 
