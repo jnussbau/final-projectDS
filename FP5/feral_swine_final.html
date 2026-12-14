@@ -8,7 +8,7 @@
 
 <meta name="author" content="Jack &amp; Nico">
 
-<title>final_presentation</title>
+<title>Feral Swine Migration</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -26,41 +26,6 @@ ul.task-list li input[type="checkbox"] {
   width: 0.8em;
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
-}
-/* CSS for syntax highlighting */
-html { -webkit-text-size-adjust: 100%; }
-pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
-pre > code.sourceCode > span:empty { height: 1.2em; }
-.sourceCode { overflow: visible; }
-code.sourceCode > span { color: inherit; text-decoration: inherit; }
-div.sourceCode { margin: 1em 0; }
-pre.sourceCode { margin: 0; }
-@media screen {
-div.sourceCode { overflow: auto; }
-}
-@media print {
-pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
-}
-pre.numberSource code
-  { counter-reset: source-line 0; }
-pre.numberSource code > span
-  { position: relative; left: -4em; counter-increment: source-line; }
-pre.numberSource code > span > a:first-child::before
-  { content: counter(source-line);
-    position: relative; left: -1em; text-align: right; vertical-align: baseline;
-    border: none; display: inline-block;
-    -webkit-touch-callout: none; -webkit-user-select: none;
-    -khtml-user-select: none; -moz-user-select: none;
-    -ms-user-select: none; user-select: none;
-    padding: 0 4px; width: 4em;
-  }
-pre.numberSource { margin-left: 3em;  padding-left: 4px; }
-div.sourceCode
-  {   }
-@media screen {
-pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 </style>
 
@@ -88,7 +53,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">final_presentation</h1>
+<h1 class="title">Feral Swine Migration</h1>
 </div>
 
 
@@ -113,76 +78,2604 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="introduction" class="level1">
 <h1>Introduction</h1>
+<section id="what-are-feral-swine" class="level2">
+<h2 class="anchored" data-anchor-id="what-are-feral-swine">What are Feral Swine</h2>
+<p>The Eurasian wild boar (<em>Sus scrofa</em>) is a species of pig that originate (as the name suggests) from Europe and Asia. The Eurasian For the sake of consistency with in our findings along with consistency with the language used literature concerning feral swine management, we will refer to these animals as feral swine from here on out. Currently, despite only being native to Europe and Asia, feral swine can now be found in many states with the majority of them living in the southwestern United States.</p>
+</section>
 </section>
 <section id="data-sources" class="level1">
 <h1>Data Sources</h1>
 <p>For our swine data, we contacted Micheal Glow, a wildlife biologist from the United States Department of Agriculture’s (USDA) National Feral Swine Damage Management Program, for access to data on feral swine. After talking with him, we acquired six csv files of swine presence data.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Example of  the swine csvs we got from the USDA's National Feral Swine Damage Management Program</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">read_csv</span>(<span class="st">"../data/raw/swine-counties/counties_2020.csv"</span>, <span class="at">show_col_types =</span> <span class="cn">FALSE</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 6 × 14
-    FID Join_Count TARGET_FID JOIN_FID ObjectID NAME     STATE_NAME STATE_FIPS
-  &lt;dbl&gt;      &lt;dbl&gt;      &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt; &lt;chr&gt;    &lt;chr&gt;      &lt;chr&gt;     
-1     0          1          1      407        1 Monroe   Florida    12        
-2     1          1          2       22        2 Kalawao  Hawaii     15        
-3     2          1          3       27        3 Kauai    Hawaii     15        
-4     3          1          3       28        3 Kauai    Hawaii     15        
-5     4          1          3       29        3 Kauai    Hawaii     15        
-6     5          1          4       23        4 Honolulu Hawaii     15        
-# ℹ 6 more variables: CNTY_FIPS &lt;chr&gt;, FIPS &lt;chr&gt;, SQMI &lt;dbl&gt;,
-#   Cnty_Statu &lt;lgl&gt;, Id &lt;dbl&gt;, SwinePres &lt;chr&gt;</code></pre>
+<div class="cell-output-display">
+<div id="tlnlmxzxtw" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#tlnlmxzxtw table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#tlnlmxzxtw thead, #tlnlmxzxtw tbody, #tlnlmxzxtw tfoot, #tlnlmxzxtw tr, #tlnlmxzxtw td, #tlnlmxzxtw th {
+  border-style: none;
+}
+
+#tlnlmxzxtw p {
+  margin: 0;
+  padding: 0;
+}
+
+#tlnlmxzxtw .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 16px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#tlnlmxzxtw .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#tlnlmxzxtw .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#tlnlmxzxtw .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#tlnlmxzxtw .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#tlnlmxzxtw .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#tlnlmxzxtw .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#tlnlmxzxtw .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#tlnlmxzxtw .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#tlnlmxzxtw .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#tlnlmxzxtw .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#tlnlmxzxtw .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#tlnlmxzxtw .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#tlnlmxzxtw .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#tlnlmxzxtw .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#tlnlmxzxtw .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#tlnlmxzxtw .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#tlnlmxzxtw .gt_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#tlnlmxzxtw .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#tlnlmxzxtw .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#tlnlmxzxtw .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#tlnlmxzxtw .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#tlnlmxzxtw .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#tlnlmxzxtw .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#tlnlmxzxtw .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#tlnlmxzxtw .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#tlnlmxzxtw .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#tlnlmxzxtw .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#tlnlmxzxtw .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#tlnlmxzxtw .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#tlnlmxzxtw .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#tlnlmxzxtw .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#tlnlmxzxtw .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#tlnlmxzxtw .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#tlnlmxzxtw .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#tlnlmxzxtw .gt_left {
+  text-align: left;
+}
+
+#tlnlmxzxtw .gt_center {
+  text-align: center;
+}
+
+#tlnlmxzxtw .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#tlnlmxzxtw .gt_font_normal {
+  font-weight: normal;
+}
+
+#tlnlmxzxtw .gt_font_bold {
+  font-weight: bold;
+}
+
+#tlnlmxzxtw .gt_font_italic {
+  font-style: italic;
+}
+
+#tlnlmxzxtw .gt_super {
+  font-size: 65%;
+}
+
+#tlnlmxzxtw .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#tlnlmxzxtw .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#tlnlmxzxtw .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#tlnlmxzxtw .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#tlnlmxzxtw .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#tlnlmxzxtw .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#tlnlmxzxtw .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#tlnlmxzxtw .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#tlnlmxzxtw div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<thead>
+<tr class="gt_col_headings header">
+<th id="FID" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">FID</th>
+<th id="Join_Count" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Join_Count</th>
+<th id="TARGET_FID" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">TARGET_FID</th>
+<th id="JOIN_FID" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">JOIN_FID</th>
+<th id="ObjectID" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">ObjectID</th>
+<th id="NAME" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">NAME</th>
+<th id="STATE_NAME" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">STATE_NAME</th>
+<th id="STATE_FIPS" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">STATE_FIPS</th>
+<th id="CNTY_FIPS" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">CNTY_FIPS</th>
+<th id="FIPS" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">FIPS</th>
+<th id="SQMI" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">SQMI</th>
+<th id="Cnty_Statu" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">Cnty_Statu</th>
+<th id="Id" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Id</th>
+<th id="SwinePres" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">SwinePres</th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_right" headers="FID">0</td>
+<td class="gt_row gt_right" headers="Join_Count">1</td>
+<td class="gt_row gt_right" headers="TARGET_FID">1</td>
+<td class="gt_row gt_right" headers="JOIN_FID">407</td>
+<td class="gt_row gt_right" headers="ObjectID">1</td>
+<td class="gt_row gt_left" headers="NAME">Monroe</td>
+<td class="gt_row gt_left" headers="STATE_NAME">Florida</td>
+<td class="gt_row gt_right" headers="STATE_FIPS">12</td>
+<td class="gt_row gt_right" headers="CNTY_FIPS">087</td>
+<td class="gt_row gt_right" headers="FIPS">12087</td>
+<td class="gt_row gt_right" headers="SQMI">997.2</td>
+<td class="gt_row gt_center" headers="Cnty_Statu">NA</td>
+<td class="gt_row gt_right" headers="Id">0</td>
+<td class="gt_row gt_left" headers="SwinePres">Yes</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="FID">1</td>
+<td class="gt_row gt_right" headers="Join_Count">1</td>
+<td class="gt_row gt_right" headers="TARGET_FID">2</td>
+<td class="gt_row gt_right" headers="JOIN_FID">22</td>
+<td class="gt_row gt_right" headers="ObjectID">2</td>
+<td class="gt_row gt_left" headers="NAME">Kalawao</td>
+<td class="gt_row gt_left" headers="STATE_NAME">Hawaii</td>
+<td class="gt_row gt_right" headers="STATE_FIPS">15</td>
+<td class="gt_row gt_right" headers="CNTY_FIPS">005</td>
+<td class="gt_row gt_right" headers="FIPS">15005</td>
+<td class="gt_row gt_right" headers="SQMI">13.2</td>
+<td class="gt_row gt_center" headers="Cnty_Statu">NA</td>
+<td class="gt_row gt_right" headers="Id">0</td>
+<td class="gt_row gt_left" headers="SwinePres">Yes</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="FID">2</td>
+<td class="gt_row gt_right" headers="Join_Count">1</td>
+<td class="gt_row gt_right" headers="TARGET_FID">3</td>
+<td class="gt_row gt_right" headers="JOIN_FID">27</td>
+<td class="gt_row gt_right" headers="ObjectID">3</td>
+<td class="gt_row gt_left" headers="NAME">Kauai</td>
+<td class="gt_row gt_left" headers="STATE_NAME">Hawaii</td>
+<td class="gt_row gt_right" headers="STATE_FIPS">15</td>
+<td class="gt_row gt_right" headers="CNTY_FIPS">007</td>
+<td class="gt_row gt_right" headers="FIPS">15007</td>
+<td class="gt_row gt_right" headers="SQMI">627.3</td>
+<td class="gt_row gt_center" headers="Cnty_Statu">NA</td>
+<td class="gt_row gt_right" headers="Id">0</td>
+<td class="gt_row gt_left" headers="SwinePres">Yes</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="FID">3</td>
+<td class="gt_row gt_right" headers="Join_Count">1</td>
+<td class="gt_row gt_right" headers="TARGET_FID">3</td>
+<td class="gt_row gt_right" headers="JOIN_FID">28</td>
+<td class="gt_row gt_right" headers="ObjectID">3</td>
+<td class="gt_row gt_left" headers="NAME">Kauai</td>
+<td class="gt_row gt_left" headers="STATE_NAME">Hawaii</td>
+<td class="gt_row gt_right" headers="STATE_FIPS">15</td>
+<td class="gt_row gt_right" headers="CNTY_FIPS">007</td>
+<td class="gt_row gt_right" headers="FIPS">15007</td>
+<td class="gt_row gt_right" headers="SQMI">627.3</td>
+<td class="gt_row gt_center" headers="Cnty_Statu">NA</td>
+<td class="gt_row gt_right" headers="Id">0</td>
+<td class="gt_row gt_left" headers="SwinePres">Yes</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="FID">4</td>
+<td class="gt_row gt_right" headers="Join_Count">1</td>
+<td class="gt_row gt_right" headers="TARGET_FID">3</td>
+<td class="gt_row gt_right" headers="JOIN_FID">29</td>
+<td class="gt_row gt_right" headers="ObjectID">3</td>
+<td class="gt_row gt_left" headers="NAME">Kauai</td>
+<td class="gt_row gt_left" headers="STATE_NAME">Hawaii</td>
+<td class="gt_row gt_right" headers="STATE_FIPS">15</td>
+<td class="gt_row gt_right" headers="CNTY_FIPS">007</td>
+<td class="gt_row gt_right" headers="FIPS">15007</td>
+<td class="gt_row gt_right" headers="SQMI">627.3</td>
+<td class="gt_row gt_center" headers="Cnty_Statu">NA</td>
+<td class="gt_row gt_right" headers="Id">0</td>
+<td class="gt_row gt_left" headers="SwinePres">Yes</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="FID">5</td>
+<td class="gt_row gt_right" headers="Join_Count">1</td>
+<td class="gt_row gt_right" headers="TARGET_FID">4</td>
+<td class="gt_row gt_right" headers="JOIN_FID">23</td>
+<td class="gt_row gt_right" headers="ObjectID">4</td>
+<td class="gt_row gt_left" headers="NAME">Honolulu</td>
+<td class="gt_row gt_left" headers="STATE_NAME">Hawaii</td>
+<td class="gt_row gt_right" headers="STATE_FIPS">15</td>
+<td class="gt_row gt_right" headers="CNTY_FIPS">003</td>
+<td class="gt_row gt_right" headers="FIPS">15003</td>
+<td class="gt_row gt_right" headers="SQMI">599.3</td>
+<td class="gt_row gt_center" headers="Cnty_Statu">NA</td>
+<td class="gt_row gt_right" headers="Id">0</td>
+<td class="gt_row gt_left" headers="SwinePres">Yes</td>
+</tr>
+</tbody>
+</table>
+
+</div>
 </div>
 </div>
 <p>Each file has all the counties listed that had reports of feral swine for a given year. Other counties that did not have reports of feral swine did not have data shown in the csvs. The csvs include object ids, state FIPS codes, county FIPS codes, names of the state and county, and if the county had swine present (this data was included in some of the files, but not in all of them).</p>
 <p>We downloaded our weather data from the National Oceanic and Atmospheric Administration (NOAA). We took four different data sets: daily maximum temperature, daily minimum temperature, average temperature, and precipitation data.</p>
 <div class="cell">
-<div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 6 × 4
-  ID     Name           State   dailymax2125
-  &lt;chr&gt;  &lt;chr&gt;          &lt;chr&gt;          &lt;dbl&gt;
-1 AL-001 Autauga County Alabama         77.4
-2 AL-003 Baldwin County Alabama         79  
-3 AL-005 Barbour County Alabama         77.3
-4 AL-007 Bibb County    Alabama         75.9
-5 AL-009 Blount County  Alabama         73  
-6 AL-011 Bullock County Alabama         76.9</code></pre>
+<div class="cell-output-display">
+<div id="lgnzqhilyp" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#lgnzqhilyp table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#lgnzqhilyp thead, #lgnzqhilyp tbody, #lgnzqhilyp tfoot, #lgnzqhilyp tr, #lgnzqhilyp td, #lgnzqhilyp th {
+  border-style: none;
+}
+
+#lgnzqhilyp p {
+  margin: 0;
+  padding: 0;
+}
+
+#lgnzqhilyp .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 16px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#lgnzqhilyp .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#lgnzqhilyp .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#lgnzqhilyp .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#lgnzqhilyp .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#lgnzqhilyp .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#lgnzqhilyp .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#lgnzqhilyp .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#lgnzqhilyp .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#lgnzqhilyp .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#lgnzqhilyp .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#lgnzqhilyp .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#lgnzqhilyp .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#lgnzqhilyp .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#lgnzqhilyp .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#lgnzqhilyp .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#lgnzqhilyp .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#lgnzqhilyp .gt_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#lgnzqhilyp .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#lgnzqhilyp .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#lgnzqhilyp .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#lgnzqhilyp .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#lgnzqhilyp .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#lgnzqhilyp .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#lgnzqhilyp .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#lgnzqhilyp .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#lgnzqhilyp .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#lgnzqhilyp .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#lgnzqhilyp .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#lgnzqhilyp .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#lgnzqhilyp .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#lgnzqhilyp .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#lgnzqhilyp .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#lgnzqhilyp .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#lgnzqhilyp .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#lgnzqhilyp .gt_left {
+  text-align: left;
+}
+
+#lgnzqhilyp .gt_center {
+  text-align: center;
+}
+
+#lgnzqhilyp .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#lgnzqhilyp .gt_font_normal {
+  font-weight: normal;
+}
+
+#lgnzqhilyp .gt_font_bold {
+  font-weight: bold;
+}
+
+#lgnzqhilyp .gt_font_italic {
+  font-style: italic;
+}
+
+#lgnzqhilyp .gt_super {
+  font-size: 65%;
+}
+
+#lgnzqhilyp .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#lgnzqhilyp .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#lgnzqhilyp .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#lgnzqhilyp .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#lgnzqhilyp .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#lgnzqhilyp .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#lgnzqhilyp .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#lgnzqhilyp .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#lgnzqhilyp div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<thead>
+<tr class="gt_col_headings header">
+<th id="ID" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">ID</th>
+<th id="Name" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Name</th>
+<th id="State" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">State</th>
+<th id="dailymax2125" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">dailymax2125</th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_left" headers="ID">AL-001</td>
+<td class="gt_row gt_left" headers="Name">Autauga County</td>
+<td class="gt_row gt_left" headers="State">Alabama</td>
+<td class="gt_row gt_right" headers="dailymax2125">77.4</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="ID">AL-003</td>
+<td class="gt_row gt_left" headers="Name">Baldwin County</td>
+<td class="gt_row gt_left" headers="State">Alabama</td>
+<td class="gt_row gt_right" headers="dailymax2125">79.0</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="ID">AL-005</td>
+<td class="gt_row gt_left" headers="Name">Barbour County</td>
+<td class="gt_row gt_left" headers="State">Alabama</td>
+<td class="gt_row gt_right" headers="dailymax2125">77.3</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="ID">AL-007</td>
+<td class="gt_row gt_left" headers="Name">Bibb County</td>
+<td class="gt_row gt_left" headers="State">Alabama</td>
+<td class="gt_row gt_right" headers="dailymax2125">75.9</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="ID">AL-009</td>
+<td class="gt_row gt_left" headers="Name">Blount County</td>
+<td class="gt_row gt_left" headers="State">Alabama</td>
+<td class="gt_row gt_right" headers="dailymax2125">73.0</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="ID">AL-011</td>
+<td class="gt_row gt_left" headers="Name">Bullock County</td>
+<td class="gt_row gt_left" headers="State">Alabama</td>
+<td class="gt_row gt_right" headers="dailymax2125">76.9</td>
+</tr>
+</tbody>
+</table>
+
 </div>
-<div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 6 × 4
-  ID     Name           State   dailymin2125
-  &lt;chr&gt;  &lt;chr&gt;          &lt;chr&gt;          &lt;dbl&gt;
-1 AL-001 Autauga County Alabama         54  
-2 AL-003 Baldwin County Alabama         58.6
-3 AL-005 Barbour County Alabama         54.8
-4 AL-007 Bibb County    Alabama         52.4
-5 AL-009 Blount County  Alabama         52.5
-6 AL-011 Bullock County Alabama         54.2</code></pre>
 </div>
-<div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 6 × 4
-  ID     Name           State   temp2125
-  &lt;chr&gt;  &lt;chr&gt;          &lt;chr&gt;      &lt;dbl&gt;
-1 AL-001 Autauga County Alabama     65.7
-2 AL-003 Baldwin County Alabama     68.8
-3 AL-005 Barbour County Alabama     66.1
-4 AL-007 Bibb County    Alabama     64.1
-5 AL-009 Blount County  Alabama     62.7
-6 AL-011 Bullock County Alabama     65.6</code></pre>
+<div class="cell-output-display">
+<div id="voisxxblss" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#voisxxblss table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#voisxxblss thead, #voisxxblss tbody, #voisxxblss tfoot, #voisxxblss tr, #voisxxblss td, #voisxxblss th {
+  border-style: none;
+}
+
+#voisxxblss p {
+  margin: 0;
+  padding: 0;
+}
+
+#voisxxblss .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 16px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#voisxxblss .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#voisxxblss .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#voisxxblss .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#voisxxblss .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#voisxxblss .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#voisxxblss .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#voisxxblss .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#voisxxblss .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#voisxxblss .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#voisxxblss .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#voisxxblss .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#voisxxblss .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#voisxxblss .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#voisxxblss .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#voisxxblss .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#voisxxblss .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#voisxxblss .gt_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#voisxxblss .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#voisxxblss .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#voisxxblss .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#voisxxblss .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#voisxxblss .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#voisxxblss .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#voisxxblss .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#voisxxblss .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#voisxxblss .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#voisxxblss .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#voisxxblss .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#voisxxblss .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#voisxxblss .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#voisxxblss .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#voisxxblss .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#voisxxblss .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#voisxxblss .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#voisxxblss .gt_left {
+  text-align: left;
+}
+
+#voisxxblss .gt_center {
+  text-align: center;
+}
+
+#voisxxblss .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#voisxxblss .gt_font_normal {
+  font-weight: normal;
+}
+
+#voisxxblss .gt_font_bold {
+  font-weight: bold;
+}
+
+#voisxxblss .gt_font_italic {
+  font-style: italic;
+}
+
+#voisxxblss .gt_super {
+  font-size: 65%;
+}
+
+#voisxxblss .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#voisxxblss .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#voisxxblss .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#voisxxblss .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#voisxxblss .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#voisxxblss .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#voisxxblss .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#voisxxblss .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#voisxxblss div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<thead>
+<tr class="gt_col_headings header">
+<th id="ID" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">ID</th>
+<th id="Name" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Name</th>
+<th id="State" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">State</th>
+<th id="dailymin2125" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">dailymin2125</th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_left" headers="ID">AL-001</td>
+<td class="gt_row gt_left" headers="Name">Autauga County</td>
+<td class="gt_row gt_left" headers="State">Alabama</td>
+<td class="gt_row gt_right" headers="dailymin2125">54.0</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="ID">AL-003</td>
+<td class="gt_row gt_left" headers="Name">Baldwin County</td>
+<td class="gt_row gt_left" headers="State">Alabama</td>
+<td class="gt_row gt_right" headers="dailymin2125">58.6</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="ID">AL-005</td>
+<td class="gt_row gt_left" headers="Name">Barbour County</td>
+<td class="gt_row gt_left" headers="State">Alabama</td>
+<td class="gt_row gt_right" headers="dailymin2125">54.8</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="ID">AL-007</td>
+<td class="gt_row gt_left" headers="Name">Bibb County</td>
+<td class="gt_row gt_left" headers="State">Alabama</td>
+<td class="gt_row gt_right" headers="dailymin2125">52.4</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="ID">AL-009</td>
+<td class="gt_row gt_left" headers="Name">Blount County</td>
+<td class="gt_row gt_left" headers="State">Alabama</td>
+<td class="gt_row gt_right" headers="dailymin2125">52.5</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="ID">AL-011</td>
+<td class="gt_row gt_left" headers="Name">Bullock County</td>
+<td class="gt_row gt_left" headers="State">Alabama</td>
+<td class="gt_row gt_right" headers="dailymin2125">54.2</td>
+</tr>
+</tbody>
+</table>
+
 </div>
-<div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 6 × 4
-  ID     Name           State   precip2125
-  &lt;chr&gt;  &lt;chr&gt;          &lt;chr&gt;        &lt;dbl&gt;
-1 AL-001 Autauga County Alabama       277.
-2 AL-003 Baldwin County Alabama       304.
-3 AL-005 Barbour County Alabama       265 
-4 AL-007 Bibb County    Alabama       271.
-5 AL-009 Blount County  Alabama       293.
-6 AL-011 Bullock County Alabama       275.</code></pre>
+</div>
+<div class="cell-output-display">
+<div id="ysfszjvson" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#ysfszjvson table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#ysfszjvson thead, #ysfszjvson tbody, #ysfszjvson tfoot, #ysfszjvson tr, #ysfszjvson td, #ysfszjvson th {
+  border-style: none;
+}
+
+#ysfszjvson p {
+  margin: 0;
+  padding: 0;
+}
+
+#ysfszjvson .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 16px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#ysfszjvson .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#ysfszjvson .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#ysfszjvson .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#ysfszjvson .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#ysfszjvson .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#ysfszjvson .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#ysfszjvson .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#ysfszjvson .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#ysfszjvson .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#ysfszjvson .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#ysfszjvson .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#ysfszjvson .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#ysfszjvson .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#ysfszjvson .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#ysfszjvson .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#ysfszjvson .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#ysfszjvson .gt_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#ysfszjvson .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#ysfszjvson .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#ysfszjvson .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#ysfszjvson .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#ysfszjvson .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#ysfszjvson .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#ysfszjvson .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#ysfszjvson .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#ysfszjvson .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#ysfszjvson .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#ysfszjvson .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#ysfszjvson .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#ysfszjvson .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#ysfszjvson .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#ysfszjvson .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#ysfszjvson .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#ysfszjvson .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#ysfszjvson .gt_left {
+  text-align: left;
+}
+
+#ysfszjvson .gt_center {
+  text-align: center;
+}
+
+#ysfszjvson .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#ysfszjvson .gt_font_normal {
+  font-weight: normal;
+}
+
+#ysfszjvson .gt_font_bold {
+  font-weight: bold;
+}
+
+#ysfszjvson .gt_font_italic {
+  font-style: italic;
+}
+
+#ysfszjvson .gt_super {
+  font-size: 65%;
+}
+
+#ysfszjvson .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#ysfszjvson .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#ysfszjvson .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#ysfszjvson .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#ysfszjvson .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#ysfszjvson .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#ysfszjvson .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#ysfszjvson .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#ysfszjvson div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<thead>
+<tr class="gt_col_headings header">
+<th id="ID" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">ID</th>
+<th id="Name" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Name</th>
+<th id="State" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">State</th>
+<th id="temp2125" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">temp2125</th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_left" headers="ID">AL-001</td>
+<td class="gt_row gt_left" headers="Name">Autauga County</td>
+<td class="gt_row gt_left" headers="State">Alabama</td>
+<td class="gt_row gt_right" headers="temp2125">65.7</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="ID">AL-003</td>
+<td class="gt_row gt_left" headers="Name">Baldwin County</td>
+<td class="gt_row gt_left" headers="State">Alabama</td>
+<td class="gt_row gt_right" headers="temp2125">68.8</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="ID">AL-005</td>
+<td class="gt_row gt_left" headers="Name">Barbour County</td>
+<td class="gt_row gt_left" headers="State">Alabama</td>
+<td class="gt_row gt_right" headers="temp2125">66.1</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="ID">AL-007</td>
+<td class="gt_row gt_left" headers="Name">Bibb County</td>
+<td class="gt_row gt_left" headers="State">Alabama</td>
+<td class="gt_row gt_right" headers="temp2125">64.1</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="ID">AL-009</td>
+<td class="gt_row gt_left" headers="Name">Blount County</td>
+<td class="gt_row gt_left" headers="State">Alabama</td>
+<td class="gt_row gt_right" headers="temp2125">62.7</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="ID">AL-011</td>
+<td class="gt_row gt_left" headers="Name">Bullock County</td>
+<td class="gt_row gt_left" headers="State">Alabama</td>
+<td class="gt_row gt_right" headers="temp2125">65.6</td>
+</tr>
+</tbody>
+</table>
+
 </div>
 </div>
-<p>Each row in each table represents an average of that weather</p>
+<div class="cell-output-display">
+<div id="xtcnfrievd" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#xtcnfrievd table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#xtcnfrievd thead, #xtcnfrievd tbody, #xtcnfrievd tfoot, #xtcnfrievd tr, #xtcnfrievd td, #xtcnfrievd th {
+  border-style: none;
+}
+
+#xtcnfrievd p {
+  margin: 0;
+  padding: 0;
+}
+
+#xtcnfrievd .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 16px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#xtcnfrievd .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#xtcnfrievd .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#xtcnfrievd .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#xtcnfrievd .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#xtcnfrievd .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#xtcnfrievd .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#xtcnfrievd .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#xtcnfrievd .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#xtcnfrievd .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#xtcnfrievd .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#xtcnfrievd .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#xtcnfrievd .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#xtcnfrievd .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#xtcnfrievd .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#xtcnfrievd .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#xtcnfrievd .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#xtcnfrievd .gt_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#xtcnfrievd .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#xtcnfrievd .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#xtcnfrievd .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#xtcnfrievd .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#xtcnfrievd .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#xtcnfrievd .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#xtcnfrievd .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#xtcnfrievd .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#xtcnfrievd .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#xtcnfrievd .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#xtcnfrievd .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#xtcnfrievd .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#xtcnfrievd .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#xtcnfrievd .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#xtcnfrievd .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#xtcnfrievd .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#xtcnfrievd .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#xtcnfrievd .gt_left {
+  text-align: left;
+}
+
+#xtcnfrievd .gt_center {
+  text-align: center;
+}
+
+#xtcnfrievd .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#xtcnfrievd .gt_font_normal {
+  font-weight: normal;
+}
+
+#xtcnfrievd .gt_font_bold {
+  font-weight: bold;
+}
+
+#xtcnfrievd .gt_font_italic {
+  font-style: italic;
+}
+
+#xtcnfrievd .gt_super {
+  font-size: 65%;
+}
+
+#xtcnfrievd .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#xtcnfrievd .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#xtcnfrievd .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#xtcnfrievd .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#xtcnfrievd .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#xtcnfrievd .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#xtcnfrievd .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#xtcnfrievd .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#xtcnfrievd div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<thead>
+<tr class="gt_col_headings header">
+<th id="ID" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">ID</th>
+<th id="Name" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Name</th>
+<th id="State" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">State</th>
+<th id="precip2125" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">precip2125</th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_left" headers="ID">AL-001</td>
+<td class="gt_row gt_left" headers="Name">Autauga County</td>
+<td class="gt_row gt_left" headers="State">Alabama</td>
+<td class="gt_row gt_right" headers="precip2125">276.60</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="ID">AL-003</td>
+<td class="gt_row gt_left" headers="Name">Baldwin County</td>
+<td class="gt_row gt_left" headers="State">Alabama</td>
+<td class="gt_row gt_right" headers="precip2125">304.11</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="ID">AL-005</td>
+<td class="gt_row gt_left" headers="Name">Barbour County</td>
+<td class="gt_row gt_left" headers="State">Alabama</td>
+<td class="gt_row gt_right" headers="precip2125">265.00</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="ID">AL-007</td>
+<td class="gt_row gt_left" headers="Name">Bibb County</td>
+<td class="gt_row gt_left" headers="State">Alabama</td>
+<td class="gt_row gt_right" headers="precip2125">271.25</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="ID">AL-009</td>
+<td class="gt_row gt_left" headers="Name">Blount County</td>
+<td class="gt_row gt_left" headers="State">Alabama</td>
+<td class="gt_row gt_right" headers="precip2125">293.37</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="ID">AL-011</td>
+<td class="gt_row gt_left" headers="Name">Bullock County</td>
+<td class="gt_row gt_left" headers="State">Alabama</td>
+<td class="gt_row gt_right" headers="precip2125">275.10</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Each row in each table represents an average of that weather measurement across the our study years for each county. The county names, as well as the states and an id string, are given to better identify which county we are referencing.</p>
+<p>Additionally, to learn more about the different land types that the feral swine may prefer, we pulled data from the United States Geological Survey’s (USGS) National Land Cover Data Base to give us land cover data of the contiguous United States. This data was given to us in a raster format, as seen below.</p>
+<p><strong>Insert Raster Image Here</strong></p>
+<p>For the purpose of mapping our results, we got shape files of the counties of the United States from the United States Census Bureau. These</p>
 </section>
 <section id="data-exploration" class="level1">
 <h1>Data Exploration</h1>
@@ -193,14 +2686,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="model-building" class="level1">
 <h1>Model Building</h1>
 </section>
-<section id="anaylsis" class="level1">
-<h1>Anaylsis</h1>
+<section id="analysis" class="level1">
+<h1>Analysis</h1>
 </section>
 <section id="take-aways" class="level1">
 <h1>Take aways</h1>
 </section>
 <section id="conclusion" class="level1">
 <h1>Conclusion</h1>
+</section>
+<section id="references" class="level1">
+<h1>References</h1>
+<p>https://wildlife.org/tws-issue-statement-feral-swine-in-north-america/ https://animaldiversity.org/accounts/Sus_scrofa/</p>
 </section>
 
 </main>
