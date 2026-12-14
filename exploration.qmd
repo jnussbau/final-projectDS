@@ -37,9 +37,10 @@ ggplot(counties) +
 damages <- st_read("data/clean/swine_management/swine_management.shp")
 
 damages |> 
-  group_by(Traps) |> 
-  summarise(before = mean(Procdb),
-            after = mean(Procda))
+    pivot_longer(cols = c(before, after), values_to = "value", names_to = "time") |> 
+  
+    ggplot(aes(x = aerial, y = value, color = time)) +
+  geom_boxplot()
 ```
 
 
