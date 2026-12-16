@@ -9,7 +9,19 @@ editor: visual
 #| include: false
 library(tidyverse)
 library(gt)
+library(tidyverse)
+library(spatialreg)
+library(spdep)
+library(mapview)
+library(ggpattern)
+
+# importing data
+swine <- read.csv("../data/clean/spatial_swine.csv")
+lower_48 <- st_read("../data/clean/lower_48.shp") |> select(GEOID)
+climate <- read_csv("../data/clean/climate_county.csv")
+land_swine <- st_read("../data/clean/land_swine.shp")
 ```
+
 
 # Introduction
 
@@ -58,8 +70,6 @@ The data includes every county that was included in the program along with the s
 
 For the purpose of mapping our results, we got shape files of the counties of the United States from the United States Census Bureau. We joined these files with similar columns from our other data sets to create new shape files with the nessisary data for evaluation.
 
-# Data Exploration
-
 # Data Cleaning and Formatting
 
 All cleaning for this project is stored in the `cleaning.R` file in this folder. Each of the datasets downloaded for this were cleaned and saved within this file.
@@ -78,13 +88,95 @@ The last major data source we used was the National Land Cover Database. This da
 
 Some final data processing was done in ArcGIS, such as dissolving and spatial joins, to create visually appealing and polished final maps.
 
+# Preliminary exploration + Feedback
+
+Our early exploration of the data focused on the changes between 2021 and 2025. We had swine presence data for each county in the US during this period. We made a few maps, including the one below, to take a look at where feral swine are moving, or where remediation efforts had been sucessful. On this, we noted that eastern Oregon and Hawai'i appeared to have successful removal, and eastern New Mexico might have more presence. Unfortunately, we just have presence, not population figures about this species, so we were ultimately not able to conclude much about the population. 
+
+![Changes in Swine Presence](images/map-4.jpg)
+
+During this project, we talked to Dr. Laura Van Riper, the invasive terrestrial director at the Minnesota DNR. While Minnesota does not have or have risk of feral swine, she was helpful in giving some advice about how people in her field think about mediating feral swine. She noted that humans have a large effect on moving invasive species around, and can create wide uncertainty with controlling a habitat. She had also mentioned how it was important to try to assess damages stemming from invasive species in dollars. 
+
+We took this into consideration when building our maps about crops. We wanted to include crops as a measure of the risk feral swine pose to the landscape. They inhabit areas that are primarily used for cropland, which employs many Americans and provides an important economic export. This informed our decision to make a map of wheat, corn and soy production across the United States in terms of value, not bushels. 
+
+![Crop Map](images/crop-map.jpg)
+
+While feral swine currently inhabit areas that produce these major cash crops, there appears to be serious risk if feral swine were to move into the midwest. Much of the US's crop export is produced here, and feral swine have been an issue for farmers already. We wanted to know how much this area was at risk by modeling the data and attempting to predict for the future.
+
+
 # Model Building
+
+We wanted to build a model to see if we could predict feral swine migration patterns based on the data we had. For comparison, we started with a standard logistic regression using climate factors and land cover to predict the log(odds) of swine presence.
+
+```{r}
+combined <- land_swine |> 
+  left_join(climate, by = join_by(GEOID)) |> 
+  mutate(year_2020 = year - 2020) |> 
+  filter(!is.na(dailymax2125))
+
+lm_mod <- glm(swine ~ dailymax2125 + precip2125 + land_cover + year_2020, data = combined,
+              family = binomial())
+
+summary(lm_mod)
+
+border <- land_swine |> filter(swine==1) |> spatialEco::sf_dissolve("swine")
+
+combined |> 
+  mutate(lm_pred = predict(lm_mod)) |> 
+  filter(year_2020 == 5) |> 
+  ggplot() +
+  geom_sf(aes(fill = lm_pred), color = NA) +
+  scale_fill_gradient(low = "white", high = "maroon") +
+  geom_sf(data  = border, color = "navy", fill = NA) +
+  ggthemes::theme_map()
+```
+We can take away that land cover types impact where the feral swine might choose to live, since all types besides developed, showed a positive coefficient estimate, reflecting that feral swine were more likely to inhabitat that land type compared to the baseline(cropland). Temperature had a slight positive relationship as well, increasing the log(odds) of presence by about 0.4 for each 1 degree increase in daily maximum temperature. We cannot tell much from the standard errors, as we assume that these observations are heavily correlated with one another.
+
+Thus, we wanted to turn to a different tool to handle all of this correlation. We know that feral swine are terrestrial species, are will not "jump" between regions unless humans move them around. To handle this, we also wanted to build a simultaneous autoregressive model (SAR), which will help to factor this into the model. We chose to use a queen neighborhood structure, putting each county that shares at least one point with another as neighbors.
+
+The SAR model will then take the outcomes of the neighbors to help to predict errors within the data. Essentially, it accounts for spatial autocorrelation by fitting a logistic regression with a specified covariance matrix, based on the outcome values of the neighbors.
+
+```{r}
+nb <- poly2nb(combined, queen = TRUE)
+listW <- nb2listw(nb, style = 'W')
+
+sar_mod <- errorsarlm(
+  swine ~ dailymax2125 + precip2125 + land_cover + year_2020, 
+  data = combined, listw = listW, method = "LU")
+
+combined |> 
+  mutate(sar_pred = as.numeric(predict(sar_mod))) |> 
+  filter(year == 2021) |> 
+  ggplot(aes(fill = sar_pred)) +
+  geom_sf()
+
+```
+
+We really struggled to predict growth in feral swine over time with this model. Our data only goes back to 2020, and the overall range of feral swine has not changed very drastically. It would be more interesting if we had data going back further, or data that had more overall variation. Since there is not very much variation, there just isn't a lot of information to pull from a model like this.
+
+During this project, we also met with Professor Emeritus in the Biology department at Macalester, Mark Davis. He spent much of his career researching invasive species all around the world. He was very helpful in providing biological context for what we were studying. He brought up the ethical question of how we treat these animals, as humans brought them to the Americas, and they have now been here for centuries, raising the question of what is inherently worse about invasive species.
+
+Another big thing Dr. Davis brought up was the troubles in modeling growth of any invasive species. He said that he had found that invasive species' growth is rarely linear, and often hits a point where their population increases exponentially. It is really hard to tell when this moment is
 
 # Analysis
 
-# Take aways
+Much of our analysis was completed in ArcGIS, by building maps. One of the things we were interested in was the cross-section between land type and feral swine presence. We wanted to see if they appeared to prefer a certain type of habitat, or not. The map below was made with ArcGIS and shows the most common land cover type by county, with the 2025 feral swine range overlayed on top of it.
 
-# Conclusion
+![Land Cover Map](images/land-cover.jpg)
+
+From this map, we gathered that there really was no difference in feral swine presence depending on land cover type. In the south, they inhabit shrubland, cropland and forest alike. Even the wetland of the Carolinas have feral swine, according to the data. This is evidence of their adaptability and likely the challenge of controlling and removing them.
+
+
+# Conclusions
+
+Our main research questions were:
+
+- What factors are most influential in the range of feral swine?
+- What potential risks exist as feral swine populations grow? 
+- How effective are methods of remediation of feral swine?
+
+As for the first question, using the swine presence data from the USDA we were able to build maps of the changes in their range across the past 6 years. Obviously they are heavily focused in the southern US, but also live in California and barely north into the midwest. We thought that land cover might be a large factor in the regions they chose to inhabit, but from the data we had access too, there did not appear to be a large correlation between these two. However, since the swine data is just a variable for presence by county, and the land cover data was aggregated up to the county level, there may be granularity in their habitat that we are missing. For example, perhaps feral swine only inhabit the forested parts of a county, but the county is mostly developed. In this way, the data will show that the county has feral swine and is more developed than forested, but we are unable to know that.
+
+Also, in our model building, we found that feral swine tended to live in warmer climates, with both the logistic regression and SAR model. Unfortunately, we do not know if this was due to them just being introduced to the American south originally, or their preference. We do know that there are populations of feral swine that live in Canada, where it is notably cooler on average compared to this population. We are less confident in their affinity to warmer climates, compared to cooler ones.
 
 # References
 
