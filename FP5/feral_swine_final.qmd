@@ -1,0 +1,82 @@
+---
+title: "Feral Swine Migration"
+author: "Jack & Nico"
+format: html
+editor: visual
+---
+```{r}
+#| include: false
+library(tidyverse)
+library(gt)
+```
+
+# Introduction
+
+## What are Feral Swine
+
+The Eurasian wild boar (*Sus scrofa*) is a species of pig that originate (as the name suggests) from Europe and Asia. They are weigh, on average somewhere between 
+
+
+The Eurasian For the sake of consistency with in our findings along with consistency with the language used literature concerning feral swine management, we will refer to these animals as feral swine from here on out. Currently, despite only being native to Europe and Asia, feral swine can now be found in many states with the majority of them living in the southwestern United States.
+
+# Data Sources
+
+For our swine data, we contacted Micheal Glow, a wildlife biologist from the United States Department of Agriculture's (USDA) National Feral Swine Damage Management Program, for access to data on feral swine. After talking with him, we acquired six csv files of swine presence data.
+
+```{r}
+#| echo: false
+# Example of  the swine csvs we got from the USDA's National Feral Swine Damage Management Program
+gt(head(read_csv("../data/raw/swine-counties/counties_2020.csv", show_col_types = FALSE)))
+```
+
+
+Each file has all the counties listed that had reports of feral swine for a given year. Other counties that did not have reports of feral swine did not have data shown in the csvs. The csvs include object ids, state FIPS codes, county FIPS codes, names of the state and county, and if the county had swine present (this data was included in some of the files, but not in all of them).
+
+We downloaded our weather data from the National Oceanic and Atmospheric Administration (NOAA). We took four different data sets: daily maximum temperature, daily minimum temperature, average temperature, and precipitation data.
+
+```{r}
+#| echo: false
+gt(head(read_csv("../data/raw/dailymax2125.csv", show_col_types = FALSE)))
+gt(head(read_csv("../data/raw/dailymin2125.csv", show_col_types = FALSE)))
+gt(head(read_csv("../data/raw/temp2125.csv", show_col_types = FALSE)))
+gt(head(read_csv("../data/raw/precip2125.csv", show_col_types = FALSE)))
+```
+
+Each row in each table represents an average of that weather measurement across the our study years for each county. The county names, as well as the states and an id string, are given to better identify which county we are referencing.
+
+Additionally, to learn more about the different land types that the feral swine may prefer, we pulled data from the United States Geological Survey's (USGS) National Land Cover Data Base to give us land cover data of the contiguous United States. This data was given to us in a raster format, as seen below.
+
+**Insert Raster Image Here**
+
+Finally, to explore removal efforts, we have data from the USDA Feral Swine Eradication and Control Pilot Program Final Report. The USDA initiated its Feral Swine Eradication and Control Pilot Program in 2020 and the report was published in 2025, which aligns well with the data we received from the USDA's National Feral Swine Damage Management Program. The Pilot Program Report is distributed in a PDF which does not include a table of the data. To be able to use this data, we read through the file and manually recorded the data using Google Sheets, then exported the data as a CSV.
+
+```{r}
+#| echo: false
+gt(head(read_csv("../data/raw/swine-management.csv", show_col_types = FALSE)))
+```
+
+
+The data includes every county that was included in the program along with the state name, the total amount of crop damage in USD recorded in the state before the program, the percent of crops that were damaged in the study area before the program, the percent of crops that were damaged in the study area after the program, whether the program used traps as a method of removal/management, whether the program used aerial removal (shooting swine from helicopters) as a method of removal/management, whether the program used shooting as a method of removal/management, and the total costs allocated to the program within the study area.
+
+For the purpose of mapping our results, we got shape files of the counties of the United States from the United States Census Bureau. We joined these files with similar columns from our other data sets to create new shape files with the nessisary data for evaluation.
+
+
+
+# Data Exploration
+
+# Data Cleaning and Formatting
+
+# Model Building
+
+# Analysis
+
+# Take aways
+
+# Conclusion
+
+# References
+https://wildlife.org/tws-issue-statement-feral-swine-in-north-america/
+https://animaldiversity.org/accounts/Sus_scrofa/
+https://www.nrcs.usda.gov/sites/default/files/2025-12/usda-feral-swine-eradication-control-pilot-pgm-final-report.pdf
+
+
