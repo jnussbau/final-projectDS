@@ -4,6 +4,7 @@ author: "Jack & Nico"
 format: html
 editor: visual
 ---
+
 ```{r}
 #| include: false
 library(tidyverse)
@@ -14,8 +15,7 @@ library(gt)
 
 ## What are Feral Swine
 
-The Eurasian wild boar (*Sus scrofa*) is a species of pig that originate (as the name suggests) from Europe and Asia. They are weigh, on average somewhere between 
-
+The Eurasian wild boar (*Sus scrofa*) is a species of pig that originate (as the name suggests) from Europe and Asia. They are weigh, on average somewhere between
 
 The Eurasian For the sake of consistency with in our findings along with consistency with the language used literature concerning feral swine management, we will refer to these animals as feral swine from here on out. Currently, despite only being native to Europe and Asia, feral swine can now be found in many states with the majority of them living in the southwestern United States.
 
@@ -28,7 +28,6 @@ For our swine data, we contacted Micheal Glow, a wildlife biologist from the Uni
 # Example of  the swine csvs we got from the USDA's National Feral Swine Damage Management Program
 gt(head(read_csv("../data/raw/swine-counties/counties_2020.csv", show_col_types = FALSE)))
 ```
-
 
 Each file has all the counties listed that had reports of feral swine for a given year. Other counties that did not have reports of feral swine did not have data shown in the csvs. The csvs include object ids, state FIPS codes, county FIPS codes, names of the state and county, and if the county had swine present (this data was included in some of the files, but not in all of them).
 
@@ -55,16 +54,29 @@ Finally, to explore removal efforts, we have data from the USDA Feral Swine Erad
 gt(head(read_csv("../data/raw/swine-management.csv", show_col_types = FALSE)))
 ```
 
-
 The data includes every county that was included in the program along with the state name, the total amount of crop damage in USD recorded in the state before the program, the percent of crops that were damaged in the study area before the program, the percent of crops that were damaged in the study area after the program, whether the program used traps as a method of removal/management, whether the program used aerial removal (shooting swine from helicopters) as a method of removal/management, whether the program used shooting as a method of removal/management, and the total costs allocated to the program within the study area.
 
 For the purpose of mapping our results, we got shape files of the counties of the United States from the United States Census Bureau. We joined these files with similar columns from our other data sets to create new shape files with the nessisary data for evaluation.
 
-
-
 # Data Exploration
 
 # Data Cleaning and Formatting
+
+All cleaning for this project is stored in the `cleaning.R` file in this folder. Each of the datasets downloaded for this were cleaned and saved within this file.
+
+First, we took the shapefiles of the US counties from TIGER to use to join with the rest of the data, which often included identifiers for counties, but did not have the sufficient shapefiles along with them. The main change we made to these files was removing the discontiguous states and territories, as well as discontiguous counties within the lower 48. This left us with just the contiguous counties within the lower 48, which was helpful to spatially model the data. We also added the state names for easier joining later on.
+
+The damages data we compiled was saved as a csv file contained information about the USDA's feral swine management program. For this data, we joined it with the county shapefiles, and changed some of the column names to be more compatible in the environments we wanted to work in.
+
+The USDA feral swine presence data came as a folder of csv's, with a list of counties that contained feral swine. We wrote a function to add the year to this data, which was in the file name, as well as add a variable to indicate swine presence. This function then ran over all of the files and joined them together. We added the shapefiles once again, then created a regular and long version of this data, one with multiple columns for presence each year, and another where each row represented one county and year.
+
+The climate data also came as a folder of shapefiles, each contain identifying information along with the specific climate metric we were interested in. We wrote another function that went through these csv's to change identifying columns and store the variable under the desired name. They were then joined together, so we had one file with climate outcomes for each county.
+
+For the crop data, we had 3 files, one for wheat, corn and soy each. We pulled out identifying columns like state, county and year for each as well as the column that was associated with total production of that crop. We then included another column that represented the expected value of the crop, based on its per-bushel price as listed at the USDA. Once again, we joined these to create one crop dataset that included all of the corn, wheat and soy information for all US counties that produced at least one of those crops.
+
+The last major data source we used was the National Land Cover Database. This data was in raster format. First, we reclassed the raster to have fewer categories by grouping categories into larger buckets we thought were reasonable. Then we cropped and masked the raster over the vector of county shapefiles, as to only select vector values where we wanted them defined. The most computationally expensive step here was to aggregate the raster pixels to the vector format. We chose to take the category that was most present within each county shapefile, a plurality. This left us with vector data, with a categorical variable representing the most common land cover type in that county.
+
+Some final data processing was done in ArcGIS, such as dissolving and spatial joins, to create visually appealing and polished final maps.
 
 # Model Building
 
@@ -75,8 +87,5 @@ For the purpose of mapping our results, we got shape files of the counties of th
 # Conclusion
 
 # References
-https://wildlife.org/tws-issue-statement-feral-swine-in-north-america/
-https://animaldiversity.org/accounts/Sus_scrofa/
-https://www.nrcs.usda.gov/sites/default/files/2025-12/usda-feral-swine-eradication-control-pilot-pgm-final-report.pdf
 
-
+https://wildlife.org/tws-issue-statement-feral-swine-in-north-america/ https://animaldiversity.org/accounts/Sus_scrofa/ https://www.nrcs.usda.gov/sites/default/files/2025-12/usda-feral-swine-eradication-control-pilot-pgm-final-report.pdf
