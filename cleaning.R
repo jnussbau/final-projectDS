@@ -1,18 +1,9 @@
----
-title: "Cleaning"
-author: "Jack Nussbaum"
-format: html
----
 
-```{r}
-knitr::opts_chunk$set(message=FALSE, warning=FALSE)
 library(tidyverse)
 library(terra)
 library(sf)
-library(raster)
-```
 
-```{r counties}
+# State+County shapefiles
 us_states <- st_read("data/raw/cb_2018_us_county_5m/cb_2018_us_county_5m.shp")
 
 lower_48 <- us_states |> 
@@ -23,34 +14,33 @@ lower_48 <- us_states |>
          & GEOID != "53055" & GEOID != "25019")
 
 st_write(lower_48, "data/clean/lower_48.shp", delete_dsn = T)
-```
-```{r, damages}
 
+
+# Damages
 damages <- lower_48 |> 
   mutate(full = str_c(NAME, ", ", state)) |>
   dplyr::select(full) |> 
   left_join(read_csv("data/raw/swine-management.csv") |> 
-               mutate(county = str_remove(`County Name`, " County"),
-                      county = str_remove(county, " Parish"),
-                      full = str_c(county, ", ", State)), 
-             by = join_by(full)) |> 
+              mutate(county = str_remove(`County Name`, " County"),
+                     county = str_remove(county, " Parish"),
+                     full = str_c(county, ", ", State)), 
+            by = join_by(full)) |> 
   filter(!is.na(county)) |> 
   mutate(before = as.numeric(str_remove(`Percent of crops damaged before`, "%")),
          after = as.numeric(str_remove(`Percent of crops damaged after`, "%"))) |> 
   dplyr::select(county, state = State, prev_yr_damages = `State Previous Damages per year`,
-         before, after, traps = Traps, aerial = `Aerial Removal`, shooting = Shooting,
-         cost = `Project Cost`)
+                before, after, traps = Traps, aerial = `Aerial Removal`, shooting = Shooting,
+                cost = `Project Cost`)
 
 st_write(damages, "data/clean/swine_management/swine_management.shp", delete_dsn = T)
-```
 
 
-```{r, USDA swine data}
+# USDA Swine Data
 clean_counties <- function(year) {
   read_csv(str_c("data/raw/swine-counties/counties_", year, ".csv"), show_col_types = F) |> 
     dplyr::select(county_ID = FIPS,
-           county = NAME,
-           state = STATE_NAME) |> 
+                  county = NAME,
+                  state = STATE_NAME) |> 
     mutate(swine = TRUE, year = year) |> 
     unique()
 }
@@ -73,10 +63,7 @@ st_write(combined_counties, "data/clean/combined_counties/combined_counties.shp"
 st_write(combined_counties_long, "data/clean/combined_counties/combined_counties_long.shp")
 
 
-```
-
-
-```{r county climate data}
+# County Climate Data
 read_climate <- function(variable) {
   read_csv(str_c("data/raw/", variable, ".csv"), show_col_types = F) |>
     mutate(county = str_remove(Name, "County"),
@@ -96,9 +83,8 @@ climate <- read_climate("temp2125") |>
   select(GEOID, where(is.numeric))
 
 write_csv(climate, "data/clean/climate_county.csv")
-```
 
-```{r crop data by counties}
+# Agriculture data
 read_crops <- function(crop) {
   read_csv(str_c("data/raw/", crop, ".csv"), show_col_types = F) |> 
     filter(Period == "YEAR", County != "OTHER COUNTIES") |> 
@@ -107,7 +93,7 @@ read_crops <- function(crop) {
            `Data Item`, Value) |> 
     pivot_wider(names_from = `Data Item`, values_from = Value)
 }
-  
+
 wheat <- read_crops("wheat") |> 
   select(year, state, county, stateID, countyID, contains("PRODUCTION")) |> 
   mutate(across(where(is.numeric), ~if_else(is.na(.x), 0, .x))) |> 
@@ -132,9 +118,8 @@ crop_production <- wheat |>
   mutate(across(where(is.numeric), ~if_else(is.na(.x), 0, .x)))
 
 write_csv(crop_production, "data/clean/crop_production.csv")
-```
 
-```{r}
+# Raster landcover data
 raster <- rast("data/raw/Annual_NLCD_LndCov_2025_CU_C1V2/Annual_NLCD_LndCov_2025_CU_C1V2.tif")
 vector <- tigris::counties()
 
@@ -165,8 +150,8 @@ vector <- st_transform(vector, crs(raster))
 crop_raster <- crop(raster, vector)
 mask_raster <- mask(crop_raster, vector)
 
-plot(mask_raster)
 
+# Uncomment this to extract raster to vector
 #vector$land_cover <- exactextractr::exact_extract(mask_raster, vector, 'majority') 
 
 vector <- vector |> 
@@ -185,8 +170,3 @@ vector <- vector |>
          & STATEFP != "78" & STATEFP != "60" & STATEFP != "66" & STATEFP != "69")
 
 st_write(vector |> dplyr::select(land_cover), "data/clean/land_cover/land_cover.shp")
-
-library(sf)
-st_crs(st_read("data/clean/land_cover/land_cover.shp"))
-```
-
