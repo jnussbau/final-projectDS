@@ -11,7 +11,9 @@ lower_48 <- us_states |>
             by = join_by(STATEFP == GEOID)) |> 
   filter(STATEFP != "15"& STATEFP != "11" & STATEFP != "02" & STATEFP != "72"
          & STATEFP != "78" & STATEFP != "60" & STATEFP != "66" & STATEFP != "69"
-         & GEOID != "53055" & GEOID != "25019")
+         & GEOID != "53055" & GEOID != "25019") |>
+  st_transform(5070)
+  
 
 st_write(lower_48, "data/clean/lower_48.shp", delete_dsn = T)
 
@@ -59,8 +61,8 @@ combined_counties_long <- combined_counties |>
          county_ID = as.character(county_ID)) |> 
   mutate(county_ID = if_else(str_length(county_ID) == 4, str_c("0", county_ID), county_ID)) 
 
-st_write(combined_counties, "data/clean/combined_counties/combined_counties.shp")
-st_write(combined_counties_long, "data/clean/combined_counties/combined_counties_long.shp")
+st_write(combined_counties, "data/clean/combined_counties/combined_counties.shp", delete_dsn = T)
+st_write(combined_counties_long, "data/clean/combined_counties/combined_counties_long.shp", delete_dsn = T)
 
 
 # County Climate Data
