@@ -172,4 +172,6 @@ vector <- vector |>
   filter(STATEFP != "15"& STATEFP != "11" & STATEFP != "02" & STATEFP != "72"
          & STATEFP != "78" & STATEFP != "60" & STATEFP != "66" & STATEFP != "69")
 
-st_write(vector |> dplyr::select(land_cover), "data/clean/land_cover/land_cover.shp")
+st_write(vector |> dplyr::select(GEOID, land_cover), "data/clean/land_cover/land_cover.shp")
+
+st_write(vector |> dplyr::select(GEOID, land_cover) |> left_join(combined_clean), "data/clean/land_swine/land_swine.shp")
