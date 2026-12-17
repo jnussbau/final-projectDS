@@ -121,6 +121,7 @@ crop_production <- wheat |>
 
 write_csv(crop_production, "data/clean/crop_production.csv")
 
+
 # Raster landcover data
 raster <- rast("data/raw/Annual_NLCD_LndCov_2025_CU_C1V2/Annual_NLCD_LndCov_2025_CU_C1V2.tif")
 vector <- tigris::counties()
