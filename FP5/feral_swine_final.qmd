@@ -1,12 +1,13 @@
 ---
-title: "Feral Swine Migration"
-author: "Jack & Nico"
+title: "Feral Swine Data Science Capstone"
+author: "Jack Nussbaum & Nico Thorn"
 bibliography: references.bib
 nocite: |
   @*
 format:
   html:
     mainfont: "serif"
+    code-fold: true
     code-tools:
       source: true
       toggle: false
@@ -30,9 +31,13 @@ library(patchwork)
 
 # importing data
 swine <- read.csv("../data/clean/spatial_swine.csv")
-lower_48 <- st_read("../data/clean/lower_48.shp") |> select(GEOID)
+lower_48 <- st_read("../data/clean/lower_48.shp") |> select(GEOID) |> st_transform(5070)
 climate <- read_csv("../data/clean/climate_county.csv")
-land_swine <- st_read("../data/clean/land_swine.shp")
+land_swine <- st_read("../data/clean/land_swine.shp") |> st_transform(5070)
+states <- lower_48 |> 
+  mutate(state = str_sub(GEOID, 1, 2)) |> 
+  group_by(state) |> 
+  summarise()
 swine_management <- st_read("../data/clean/swine_management/swine_management.shp")
 ```
 
@@ -47,7 +52,15 @@ The Eurasian For the sake of consistency with in our findings along with consist
 
 ## Why Are Feral Swine a Problem?
 
+They are invasive, meaning they did not evolve in the Americas and have no natural predators here. They can root up crops and spread diseases. At an estimated 6 million feral swine living in the United States, it is not simple to just control and eradicate them. They have evolved to live in a multitude of climates and geographic regions. They also cause over $3 billion dollars a year in damages as estimated by the USDA.
+
+Obviously with any invasive species, eradication raises ethical questions. We acknowledge that the existence and success of feral swine in the United States has been largely powered by human migration. The ethics of even the term "invasive" are very gray, as it is not the species fault, and they are not inherently more or less valuable than "native" species. Within this complexity, however, we are interested in the growth and extent of their population, and how people have tried to solve the issue through artificial means.
+
 ## Research Questions
+
+- What factors are most influential in the range of feral swine?
+- How might the feral swine population migrate over time? 
+- How effective are methods of remediation of feral swine?
 
 # Data Sources
 
@@ -136,7 +149,7 @@ lm_mod <- glm(swine ~ dailymax2125 + precip2125 + land_cover + year_2020, data =
 
 summary(lm_mod)
 
-border <- land_swine |> filter(swine==1) |> spatialEco::sf_dissolve("swine")
+border_swine <- land_swine |> filter(swine == 1) |> group_by() |> summarise()
 
 combined |> 
   mutate(lm_pred = predict(lm_mod)) |> 
@@ -144,12 +157,39 @@ combined |>
   ggplot() +
   geom_sf(aes(fill = lm_pred), color = NA) +
   scale_fill_gradient(low = "white", high = "maroon") +
-  geom_sf(data  = border, color = "navy", fill = NA) +
-  ggthemes::theme_map()
+   geom_sf(data = states, color = "black", fill = NA) +
+  geom_sf(data  = border_swine, color = "navy", size = 1.5, fill = NA) +
+  ggthemes::theme_map() +
+  labs(title = "Predictions from OLS model (2025)",
+       fill = "Expected probability of swine") +
+  theme(legend.position = "bottom")
 ```
+
 We can take away that land cover types impact where the feral swine might choose to live, since all types besides developed, showed a positive coefficient estimate, reflecting that feral swine were more likely to inhabitat that land type compared to the baseline(cropland). Temperature had a slight positive relationship as well, increasing the log(odds) of presence by about 0.4 for each 1 degree increase in daily maximum temperature. We cannot tell much from the standard errors, as we assume that these observations are heavily correlated with one another.
 
-Thus, we wanted to turn to a different tool to handle all of this correlation. We know that feral swine are terrestrial species, are will not "jump" between regions unless humans move them around. To handle this, we also wanted to build a simultaneous autoregressive model (SAR), which will help to factor this into the model. We chose to use a queen neighborhood structure, putting each county that shares at least one point with another as neighbors.
+Thus, we wanted to turn to a different tool to handle all of this correlation. We know that feral swine are terrestrial species, are will not "jump" between regions unless humans move them around. To handle this, we also wanted to build a simultaneous autoregressive model (SAR), which will help to factor this into the model. We chose to use a queen neighborhood structure, putting each county that shares at least one point with another as neighbors. Below we have included a map of the neighbors of Maine to simplify the map. Each county in the US has at least one neighbor, and our model will account for whether swine were present in its neighbors to help predict.
+
+
+```{r}
+maine <- combined |> 
+  filter(str_detect(GEOID, "23[0-9][0-9][0-9]"))
+nb <- poly2nb(maine, queen = TRUE)
+listW <- nb2listw(nb, style = 'W')
+centroids <- st_centroid(st_geometry(maine), of_largest_polygon = TRUE)
+nb_lines <- nb2lines(nb = nb, coords = centroids, as_sf = TRUE)
+
+
+maine_counties <- lower_48 |> filter(str_detect(GEOID, "23[0-9][0-9][0-9]"))
+
+
+ggplot() +
+  geom_sf(data = maine_counties) +
+  geom_sf(data = nb_lines) +
+  geom_sf(data = centroids) +
+  ggthemes::theme_map() +
+  labs(title = "Queen neighborhood structure in Maine")
+```
+
 
 The SAR model will then take the outcomes of the neighbors to help to predict errors within the data. Essentially, it accounts for spatial autocorrelation by fitting a logistic regression with a specified covariance matrix, based on the outcome values of the neighbors.
 
@@ -163,13 +203,38 @@ sar_mod <- errorsarlm(
 
 combined |> 
   mutate(sar_pred = as.numeric(predict(sar_mod))) |> 
-  filter(year == 2021) |> 
+  filter(year_2020 == 5) |> 
   ggplot(aes(fill = sar_pred)) +
-  geom_sf()
+  geom_sf(color = NA) +
+  geom_sf(data = states, fill = NA, color = "black") +
+  geom_sf(data  = border_swine, color = "navy", size = 1.5, fill = NA) +
+  scale_fill_gradient(low = "white", high = "maroon") +
+  ggthemes::theme_map() +
+  labs(title = "Predictions from SAR model (2025)", 
+       fill = "Expected probability of swine") +
+  theme(legend.position = "bottom")
+
+summary(sar_mod)
 
 ```
 
-We really struggled to predict growth in feral swine over time with this model. Our data only goes back to 2020, and the overall range of feral swine has not changed very drastically. It would be more interesting if we had data going back further, or data that had more overall variation. Since there is not very much variation, there just isn't a lot of information to pull from a model like this.
+We really struggled to predict growth in feral swine over time with this model. Our data only goes back to 2020, and the overall range of feral swine has not changed very drastically. It would be more interesting if we had data going back further, or data that had more overall variation. Since there is not very much variation, there just isn't a lot of information to pull from a model like this. Even pushing the date out 80 years until 2100 does not really help us see the picture in any better way.
+
+```{r}
+combined |> 
+  mutate(year_2020 = 80) |> 
+  mutate(sar_pred = as.numeric(predict(sar_mod))) |> 
+  ggplot(aes(fill = sar_pred)) +
+  geom_sf(color = NA) +
+  geom_sf(data = states, fill = NA, color = "black") +
+  geom_sf(data  = border_swine, color = "navy", size = 1.5, fill = NA) +
+  scale_fill_gradient(low = "white", high = "maroon") +
+  ggthemes::theme_map() +
+  labs(title = "Predictions from SAR model (2100)", 
+       fill = "Expected probability of swine") +
+  theme(legend.position = "bottom")
+```
+
 
 During this project, we also met with Professor Emeritus in the Biology department at Macalester, Mark Davis. He spent much of his career researching invasive species all around the world. He was very helpful in providing biological context for what we were studying. He brought up the ethical question of how we treat these animals, as humans brought them to the Americas, and they have now been here for centuries, raising the question of what is inherently worse about invasive species.
 
@@ -282,12 +347,14 @@ swine_management |>
 Our main research questions were:
 
 - What factors are most influential in the range of feral swine?
-- What potential risks exist as feral swine populations grow? 
+- How might the feral swine population migrate over time? 
 - How effective are methods of remediation of feral swine?
 
 As for the first question, using the swine presence data from the USDA we were able to build maps of the changes in their range across the past 6 years. Obviously they are heavily focused in the southern US, but also live in California and barely north into the midwest. We thought that land cover might be a large factor in the regions they chose to inhabit, but from the data we had access too, there did not appear to be a large correlation between these two. However, since the swine data is just a variable for presence by county, and the land cover data was aggregated up to the county level, there may be granularity in their habitat that we are missing. For example, perhaps feral swine only inhabit the forested parts of a county, but the county is mostly developed. In this way, the data will show that the county has feral swine and is more developed than forested, but we are unable to know that.
 
-Also, in our model building, we found that feral swine tended to live in warmer climates, with both the logistic regression and SAR model. Unfortunately, we do not know if this was due to them just being introduced to the American south originally, or their preference. We do know that there are populations of feral swine that live in Canada, where it is notably cooler on average compared to this population. We are less confident in their affinity to warmer climates, compared to cooler ones.
+Also, in our model building, we found that feral swine tended to live in warmer climates, with both the logistic regression and SAR model. Unfortunately, we do not know if this was due to them just being introduced to the American south originally, or their preference. We do know that there are populations of feral swine that live in Canada, where it is notably cooler on average compared to this population. We are less confident in their affinity to warmer climates, compared to cooler ones. Overall, for the first two research questions, we are unable to conclude much. Our attempt at modeling, with both OLS and SAR models encountered some difficulties in gathering any conclusions.
+
+We can likely say the most about the effectiveness of remediation methods of feral swine. The FSEC program shows significant results, that eradication of feral swine by shooting has reduced damages to crops by a large margin. With so much uncertainty around their migration, the one optimistic revelation in this project is that eradication efforts have been quite effective. With the knowledge shared by Dr. Van Riper at the Minnesota DNR, even a state like Minnesota, which is very unlikely to see feral swine soon, they have a very detailed plan on what to do. Dr. Davis mentioned that invasive species carry many unknowns, but typically are adaptable, hardy species. They also may evolve to live in different habitats or evade eradication efforts by humans.
 
 # References
 
