@@ -7,6 +7,7 @@ editor: visual
 ```{r}
 library(tidyverse)
 library(spdep)
+library(sf)
 library(showtext)
 library(patchwork)
 ```
@@ -112,4 +113,15 @@ swine_management |>
   
 ```
  
- 
+```{r}
+damage_reduction <- swine_management |> 
+  distinct(state,before,after,.keep_all = TRUE) |> 
+  mutate(damage_decrease = (before-after)/before) |> 
+  group_by(state, prv_yr_) |> 
+  summarise(average_damage_decrease = mean(damage_decrease)) |> 
+  mutate(potential_damage_decrease = prv_yr_/average_damage_decrease/1000000)
+
+st_write(damage_reduction, "../data/clean/swine_management/damage_reduction.shp")
+
+```
+
