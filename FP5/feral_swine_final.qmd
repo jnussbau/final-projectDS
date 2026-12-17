@@ -1,13 +1,12 @@
 ---
-title: "Feral Swine Data Science Capstone"
-author: "Jack Nussbaum & Nico Thorn"
+title: "Feral Swine Migration"
+author: "Jack & Nico"
 bibliography: references.bib
 nocite: |
   @*
 format:
   html:
     mainfont: "serif"
-    code-fold: true
     code-tools:
       source: true
       toggle: false
@@ -26,16 +25,15 @@ library(spatialreg)
 library(spdep)
 library(mapview)
 library(ggpattern)
+library(showtext)
+library(patchwork)
 
 # importing data
-swine <- read.csv("../data/clean/spatial_swine.csv") 
-lower_48 <- st_read("../data/clean/lower_48.shp") |> select(GEOID) |> st_transform(5070)
+swine <- read.csv("../data/clean/spatial_swine.csv")
+lower_48 <- st_read("../data/clean/lower_48.shp") |> select(GEOID)
 climate <- read_csv("../data/clean/climate_county.csv")
-land_swine <- st_read("../data/clean/land_swine.shp") |> st_transform(5070)
-states <- lower_48 |> 
-  mutate(state = str_sub(GEOID, 1, 2)) |> 
-  group_by(state) |> 
-  summarise()
+land_swine <- st_read("../data/clean/land_swine.shp")
+swine_management <- st_read("../data/clean/swine_management/swine_management.shp")
 ```
 
 
@@ -46,6 +44,10 @@ states <- lower_48 |>
 The Eurasian wild boar (*Sus scrofa*) is a species of pig that originate (as the name suggests) from Europe and Asia. They are weigh, on average somewhere between
 
 The Eurasian For the sake of consistency with in our findings along with consistency with the language used literature concerning feral swine management, we will refer to these animals as feral swine from here on out. Currently, despite only being native to Europe and Asia, feral swine can now be found in many states with the majority of them living in the southwestern United States.
+
+## Why Are Feral Swine a Problem?
+
+## Research Questions
 
 # Data Sources
 
@@ -134,7 +136,7 @@ lm_mod <- glm(swine ~ dailymax2125 + precip2125 + land_cover + year_2020, data =
 
 summary(lm_mod)
 
-border_swine <- land_swine |> filter(swine==1) |> group_by() |> summarise()
+border <- land_swine |> filter(swine==1) |> spatialEco::sf_dissolve("swine")
 
 combined |> 
   mutate(lm_pred = predict(lm_mod)) |> 
@@ -142,43 +144,14 @@ combined |>
   ggplot() +
   geom_sf(aes(fill = lm_pred), color = NA) +
   scale_fill_gradient(low = "white", high = "maroon") +
-  geom_sf(data = states, color = "black", fill = NA) +
-  geom_sf(data  = border_swine, color = "navy", size = 1.5, fill = NA) +
-  ggthemes::theme_map() +
-  labs(title = "Predictions from OLS model (2025)",
-       fill = "Expected probability of swine") +
-  theme(legend.position = "bottom")
+  geom_sf(data  = border, color = "navy", fill = NA) +
+  ggthemes::theme_map()
 ```
-
 We can take away that land cover types impact where the feral swine might choose to live, since all types besides developed, showed a positive coefficient estimate, reflecting that feral swine were more likely to inhabitat that land type compared to the baseline(cropland). Temperature had a slight positive relationship as well, increasing the log(odds) of presence by about 0.4 for each 1 degree increase in daily maximum temperature. We cannot tell much from the standard errors, as we assume that these observations are heavily correlated with one another.
 
 Thus, we wanted to turn to a different tool to handle all of this correlation. We know that feral swine are terrestrial species, are will not "jump" between regions unless humans move them around. To handle this, we also wanted to build a simultaneous autoregressive model (SAR), which will help to factor this into the model. We chose to use a queen neighborhood structure, putting each county that shares at least one point with another as neighbors.
 
-Below we have included a map of the neighbors of Maine to simplify the map. Each county in the US has at least one neighbor, and our model will account for whether swine were present in its neighbors to help predict.
-
-
-```{r}
-maine <- combined |> 
-  filter(str_detect(GEOID, "23[0-9][0-9][0-9]"))
-nb <- poly2nb(maine, queen = TRUE)
-listW <- nb2listw(nb, style = 'W')
-centroids <- st_centroid(st_geometry(maine), of_largest_polygon = TRUE)
-nb_lines <- nb2lines(nb = nb, coords = centroids, as_sf = TRUE)
-
-
-maine_counties <- lower_48 |> filter(str_detect(GEOID, "23[0-9][0-9][0-9]"))
-
-
-ggplot() +
-  geom_sf(data = maine_counties) +
-  geom_sf(data = nb_lines) +
-  geom_sf(data = centroids) +
-  ggthemes::theme_map() +
-  labs(title = "Queen neighborhood structure in Maine")
-```
-
 The SAR model will then take the outcomes of the neighbors to help to predict errors within the data. Essentially, it accounts for spatial autocorrelation by fitting a logistic regression with a specified covariance matrix, based on the outcome values of the neighbors.
-
 
 ```{r}
 nb <- poly2nb(combined, queen = TRUE)
@@ -190,38 +163,13 @@ sar_mod <- errorsarlm(
 
 combined |> 
   mutate(sar_pred = as.numeric(predict(sar_mod))) |> 
-  filter(year_2020 == 5) |> 
+  filter(year == 2021) |> 
   ggplot(aes(fill = sar_pred)) +
-  geom_sf(color = NA) +
-  geom_sf(data = states, fill = NA, color = "black") +
-  geom_sf(data  = border_swine, color = "navy", size = 1.5, fill = NA) +
-  scale_fill_gradient(low = "white", high = "maroon") +
-  ggthemes::theme_map() +
-  labs(title = "Predictions from SAR model (2025)", 
-       fill = "Expected probability of swine") +
-  theme(legend.position = "bottom")
-
-summary(sar_mod)
+  geom_sf()
 
 ```
 
-We really struggled to predict growth in feral swine over time with this model. Our data only goes back to 2020, and the overall range of feral swine has not changed very drastically. It would be more interesting if we had data going back further, or data that had more overall variation. Since there is not very much variation, there just isn't a lot of information to pull from a model like this. Even pushing the date out 80 years until 2100 does not really help us see the picture in any better way.
-
-```{r}
-combined |> 
-  mutate(year_2020 = 80) |> 
-  mutate(sar_pred = as.numeric(predict(sar_mod))) |> 
-  ggplot(aes(fill = sar_pred)) +
-  geom_sf(color = NA) +
-  geom_sf(data = states, fill = NA, color = "black") +
-  geom_sf(data  = border_swine, color = "navy", size = 1.5, fill = NA) +
-  scale_fill_gradient(low = "white", high = "maroon") +
-  ggthemes::theme_map() +
-  labs(title = "Predictions from SAR model (2100)", 
-       fill = "Expected probability of swine") +
-  theme(legend.position = "bottom")
-```
-
+We really struggled to predict growth in feral swine over time with this model. Our data only goes back to 2020, and the overall range of feral swine has not changed very drastically. It would be more interesting if we had data going back further, or data that had more overall variation. Since there is not very much variation, there just isn't a lot of information to pull from a model like this.
 
 During this project, we also met with Professor Emeritus in the Biology department at Macalester, Mark Davis. He spent much of his career researching invasive species all around the world. He was very helpful in providing biological context for what we were studying. He brought up the ethical question of how we treat these animals, as humans brought them to the Americas, and they have now been here for centuries, raising the question of what is inherently worse about invasive species.
 
@@ -235,31 +183,111 @@ Much of our analysis was completed in ArcGIS, by building maps. One of the thing
 
 From this map, we gathered that there really was no difference in feral swine presence depending on land cover type. In the south, they inhabit shrubland, cropland and forest alike. Even the wetland of the Carolinas have feral swine, according to the data. This is evidence of their adaptability and likely the challenge of controlling and removing them.
 
-After our challenges with modeling, we shifted our focus towards the data from the Feral Swine Eradication & Control Pilot Program (FSEC). This is a program that some southern counties have opted into that measures remediation efforts. It primarily focuses on tracking damages to crops, and removing swine by shooting or trapping. Below is a map of the areas and counties that have opted into this pilot program. 
+Looking at our third research question (How effective are methods of remediation of feral swine?), we began to look for data covering different types of remediation efforts are used when handling feral swine presence. All the data sets we found where either only for a area (not nearly comparable to our study area) or did not include the data we desired. After some searching, we came across the USDA's Feral Swine Eradication and Control Pilot Program (FSEC). Managed by the USDA's Natural Resource Conservation Service and Animal and Plant Health Inspection Service, the goal of the program is ""(). Additionally the program started in 2020, which matched up with the time frame that we were looking at with the rest of our analysis. However, there was one problem: there was no readily accessible data about this project. To solve this issue, we read through the FSEC's final report published in 2025, and recorded information reported in an google sheets document, then, finally, exported the document as a csv.
+
 
 ![](images/FSEC-reference-map.jpg)
+```{r}
+#| echo: false
+font_add(family = "Cambria", regular = "Cambria.ttc")
+showtext_auto()
 
-The plot below shows the costs associated with the FSEC program. On the right are the estimated damages to crops by feral swine in economic terms. On the left, there are the costs of running this pilot program. Looking at the scales, it is obvious that the program costs much less than the estimated damages. If effective, it would be clear that this program worth the economic costs
+program_costs <- swine_management |>
+  distinct(state,before,after,.keep_all = TRUE) |> 
+  mutate(cost = cost/1000000) |> 
+  arrange(desc(cost)) |>
+  mutate(state = fct_reorder(state, cost)) |> 
+  head() |> 
+  ggplot()+
+  geom_col(aes(y = state, x = cost), fill = "#BDFCB3", color = "black")+
+  geom_text(aes(label = cost, x = cost, y = state), hjust = 1.5, size = 8, family = "Cambria")+
+  labs(y = "State", x = "Cost of Pilot Program \n(in Millions of USD)", title = "Cost of the USDA's Feral Swine \nEradication & Control Pilot Program")+
+  theme_minimal()+
+  theme(panel.grid.major.y = element_blank(),
+        panel.grid.minor.x = element_blank(),
+        text = element_text(family = "Cambria"),
+        title = element_text(size = 18, lineheight = 0.5),
+        plot.title = element_text(size = 25),
+        axis.text.x = element_text(size = 19),
+        axis.text.y = element_text(size = 19),
+        plot.title.position = "plot")
 
-[]FIRST PLOT HERE
+previous_damage <- swine_management |>
+  distinct(state,prv_yr_,.keep_all = TRUE) |> 
+  mutate(prv_yr_ = prv_yr_/1000000) |> 
+  arrange(desc(prv_yr_)) |>
+  mutate(state = fct_reorder(state, prv_yr_)) |> 
+  head() |> 
+  ggplot()+
+  geom_col(aes(y = state, x = prv_yr_), fill = "#BEE8FF", color = "black")+
+  geom_text(aes(label = prv_yr_, x = prv_yr_, y = state), hjust = -0.5, size = 8, family = "Cambria")+
+  scale_x_reverse(trans = c("log10", "reverse"))+
+  scale_y_discrete(position = "right")+
+  labs(y = "State", x = "Damage to Crops Caused By Feral Swine \n(in Millions of USD)", title = "Damages to Crops Before USDA's Feral\n Swine Eradication & Control Pilot Program")+
+  theme_minimal()+
+  theme(panel.grid.major.y = element_blank(),
+        panel.grid.minor.x = element_blank(),
+        text = element_text(family = "Cambria"),
+        title = element_text(size = 18, lineheight = 0.5),
+        plot.title = element_text(hjust = 1, size = 25),
+        axis.text.x = element_text(size = 19),
+        axis.text.y = element_text(size = 19),
+        plot.title.position = "plot")
 
-The FSEC is using different methods of eradication of feral swine from farmland. Methods include traps, shooting from the ground, and shooting from the air. The plot below shows the success rate of each combination of method in the program. You can see that using all methods available is the most effective, but all methods used reduced 75% or more of the damages to crops. This significantly outweighs the costs of running the pilot program.
+program_costs + plot_spacer() +previous_damage + plot_layout(widths = c(5,0.01,5))
 
-[]SECOND PLOT HERE
+```
+
+```{r}
+#| echo: false
+swine_management |>
+  distinct(state,before,after,.keep_all = TRUE) |> 
+  mutate(damage_decrease = (before-after)/before*100,
+         control_efforts = case_when(
+           traps == TRUE & aerial == TRUE & shootng == TRUE ~ "Traps, Aerial, and Shooting",
+           traps == TRUE & aerial == TRUE & shootng == FALSE ~ "Traps and Aerial",
+           traps == TRUE & aerial == FALSE & shootng == FALSE ~ "Traps",
+           traps == FALSE & aerial == TRUE & shootng == TRUE ~ "Aerial and Shooting",
+           traps == FALSE & aerial == TRUE & shootng == FALSE ~ "Aerial",
+           traps == FALSE & aerial == FALSE & shootng == TRUE ~ "Shooting",
+           traps == TRUE & aerial == FALSE & shootng == TRUE ~ "Traps and Shooting",
+           traps == FALSE & aerial == FALSE & shootng == FALSE ~ "No Methods Listed"
+         )
+         ) |>
+  select(state, damage_decrease, control_efforts, before, after) |> 
+  group_by(control_efforts) |>
+  summarise(average_damage_decrease = mean(damage_decrease)) |> 
+  ggplot()+
+  geom_col(aes(x = control_efforts, y = average_damage_decrease), fill = "#BDFCB3", color = "black", stat = "identity")+
+  geom_text(aes(label = paste(as.character(round(average_damage_decrease, 1)), "%"), x= control_efforts, y =average_damage_decrease), vjust = 2, size = 8, family = "Cambria")+
+  coord_cartesian(ylim = c(70, NA))+
+  scale_y_continuous(breaks = c(70,75,80,85,90,95,100))+
+  labs(x = "Control Methods Used", y = "Percent Decrease in Crop Damages", title = "Decrease in Swine Related Crop Damage by Control Efforts Used")+
+  theme_minimal()+
+  theme(text = element_text(family = "Cambria"),
+        panel.grid.major.x = element_blank(),
+        panel.grid.minor.y = element_blank(),
+        title = element_text(size = 18, lineheight = 0.5),
+        plot.title = element_text(hjust = 0.5, size = 30),
+        axis.text.x = element_text(size = 19),
+        axis.text.y = element_text(size = 19)
+        )
+
+```
+
+![](images/damage-reduction.jpg)
 
 # Conclusions
 
 Our main research questions were:
 
 - What factors are most influential in the range of feral swine?
-- How might the feral swine population migrate over time? 
+- What potential risks exist as feral swine populations grow? 
 - How effective are methods of remediation of feral swine?
 
 As for the first question, using the swine presence data from the USDA we were able to build maps of the changes in their range across the past 6 years. Obviously they are heavily focused in the southern US, but also live in California and barely north into the midwest. We thought that land cover might be a large factor in the regions they chose to inhabit, but from the data we had access too, there did not appear to be a large correlation between these two. However, since the swine data is just a variable for presence by county, and the land cover data was aggregated up to the county level, there may be granularity in their habitat that we are missing. For example, perhaps feral swine only inhabit the forested parts of a county, but the county is mostly developed. In this way, the data will show that the county has feral swine and is more developed than forested, but we are unable to know that.
 
-Also, in our model building, we found that feral swine tended to live in warmer climates, with both the logistic regression and SAR model. Unfortunately, we do not know if this was due to them just being introduced to the American south originally, or their preference. We do know that there are populations of feral swine that live in Canada, where it is notably cooler on average compared to this population. We are less confident in their affinity to warmer climates, compared to cooler ones. Overall, for the first two research questions, we are unable to conclude much. Our attempt at modeling, with both OLS and SAR models encountered some difficulties in gathering any conclusions.
-
-We can likely say the most about the effectiveness of remediation methods of feral swine. The FSEC program shows significant results, that eradication of feral swine by shooting has reduced damages to crops by a large margin. With so much uncertainty around their migration, the one optimistic revelation in this project is that eradication efforts have been quite effective. With the knowledge shared by Dr. Van Riper at the Minnesota DNR, even a state like Minnesota, which is very unlikely to see feral swine soon, they have a very detailed plan on what to do. Dr. Davis mentioned that invasive species carry many unknowns, but typically are adaptable, hardy species. They also may evolve to live in different habitats or evade eradication efforts by humans.
+Also, in our model building, we found that feral swine tended to live in warmer climates, with both the logistic regression and SAR model. Unfortunately, we do not know if this was due to them just being introduced to the American south originally, or their preference. We do know that there are populations of feral swine that live in Canada, where it is notably cooler on average compared to this population. We are less confident in their affinity to warmer climates, compared to cooler ones.
 
 # References
 
