@@ -1,8 +1,19 @@
 ---
 title: "Feral Swine Migration"
 author: "Jack & Nico"
-format: html
-editor: visual
+bibliography: references.bib
+nocite: |
+  @*
+format:
+  html:
+    mainfont: "serif"
+    code-tools:
+      source: true
+      toggle: false
+      caption: none
+    toc: true
+    toc-depth: 2
+    embed-resources: true
 ---
 
 ```{r}
@@ -180,4 +191,5 @@ Also, in our model building, we found that feral swine tended to live in warmer 
 
 # References
 
-https://wildlife.org/tws-issue-statement-feral-swine-in-north-america/ https://animaldiversity.org/accounts/Sus_scrofa/ https://www.nrcs.usda.gov/sites/default/files/2025-12/usda-feral-swine-eradication-control-pilot-pgm-final-report.pdf
+:::{#refs}
+:::
