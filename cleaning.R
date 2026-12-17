@@ -15,7 +15,7 @@ lower_48 <- us_states |>
   st_transform(5070)
   
 
-st_write(lower_48, "data/clean/lower_48.shp", delete_dsn = T)
+st_write(lower_48, "data/clean/lower_48/lower_48.shp", delete_dsn = T)
 
 
 # Damages
