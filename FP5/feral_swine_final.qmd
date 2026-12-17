@@ -176,6 +176,8 @@ Much of our analysis was completed in ArcGIS, by building maps. One of the thing
 
 From this map, we gathered that there really was no difference in feral swine presence depending on land cover type. In the south, they inhabit shrubland, cropland and forest alike. Even the wetland of the Carolinas have feral swine, according to the data. This is evidence of their adaptability and likely the challenge of controlling and removing them.
 
+![](images/FSEC-reference-map.jpg)
+
 
 # Conclusions
 

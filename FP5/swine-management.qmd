@@ -1,0 +1,115 @@
+---
+title: "swine-management"
+format: html
+editor: visual
+---
+
+```{r}
+library(tidyverse)
+library(spdep)
+library(showtext)
+library(patchwork)
+```
+
+```{r}
+swine_management <- st_read("../data/clean/swine_management/swine_management.shp")
+```
+
+```{r}
+font_add(family = "Cambria", regular = "Cambria.ttc")
+showtext_auto()
+```
+
+
+Here we will be writing the code to create the visuals needed to analyze the USDA's Feral Swine Eradication & Control Pilot Program. 
+
+# Money Spent on the Program
+ 
+ One thing we would like to evaluate is the amount of money going in to these types of federal programs, and if it is comparable to the money being saved by the farmers.
+ 
+```{r}
+program_costs <- swine_management |>
+  distinct(state,before,after,.keep_all = TRUE) |> 
+  mutate(cost = cost/1000000) |> 
+  arrange(desc(cost)) |>
+  mutate(state = fct_reorder(state, cost)) |> 
+  head() |> 
+  ggplot()+
+  geom_col(aes(y = state, x = cost), fill = "#BDFCB3", color = "black")+
+  geom_text(aes(label = cost, x = cost, y = state), hjust = 1.5, size = 8, family = "Cambria")+
+  labs(y = "State", x = "Cost of Pilot Program \n(in Millions of USD)", title = "Cost of the USDA's Feral Swine \nEradication & Control Pilot Program")+
+  theme_minimal()+
+  theme(panel.grid.major.y = element_blank(),
+        panel.grid.minor.x = element_blank(),
+        text = element_text(family = "Cambria"),
+        title = element_text(size = 18, lineheight = 0.5),
+        plot.title = element_text(size = 25),
+        axis.text.x = element_text(size = 19),
+        axis.text.y = element_text(size = 19),
+        plot.title.position = "plot")
+
+previous_damage <- swine_management |>
+  distinct(state,prv_yr_,.keep_all = TRUE) |> 
+  mutate(prv_yr_ = prv_yr_/1000000) |> 
+  arrange(desc(prv_yr_)) |>
+  mutate(state = fct_reorder(state, prv_yr_)) |> 
+  head() |> 
+  ggplot()+
+  geom_col(aes(y = state, x = prv_yr_), fill = "#BEE8FF", color = "black")+
+  geom_text(aes(label = prv_yr_, x = prv_yr_, y = state), hjust = -0.5, size = 8, family = "Cambria")+
+  scale_x_reverse(trans = c("log10", "reverse"))+
+  scale_y_discrete(position = "right")+
+  labs(y = "State", x = "Damage to Crops Caused By Feral Swine \n(in Millions of USD)", title = "Damages to Crops Before USDA's Feral\n Swine Eradication & Control Pilot Program")+
+  theme_minimal()+
+  theme(panel.grid.major.y = element_blank(),
+        panel.grid.minor.x = element_blank(),
+        text = element_text(family = "Cambria"),
+        title = element_text(size = 18, lineheight = 0.5),
+        plot.title = element_text(hjust = 1, size = 25),
+        axis.text.x = element_text(size = 19),
+        axis.text.y = element_text(size = 19),
+        plot.title.position = "plot")
+
+program_costs + plot_spacer() +previous_damage + plot_layout(widths = c(5,0.01,5))
+
+```
+
+Which methods had the greatest average decrease in crop damages due to feral swine?
+
+```{r}
+swine_management |>
+  distinct(state,before,after,.keep_all = TRUE) |> 
+  mutate(damage_decrease = (before-after)/before*100,
+         control_efforts = case_when(
+           traps == TRUE & aerial == TRUE & shootng == TRUE ~ "Traps, Aerial, and Shooting",
+           traps == TRUE & aerial == TRUE & shootng == FALSE ~ "Traps and Aerial",
+           traps == TRUE & aerial == FALSE & shootng == FALSE ~ "Traps",
+           traps == FALSE & aerial == TRUE & shootng == TRUE ~ "Aerial and Shooting",
+           traps == FALSE & aerial == TRUE & shootng == FALSE ~ "Aerial",
+           traps == FALSE & aerial == FALSE & shootng == TRUE ~ "Shooting",
+           traps == TRUE & aerial == FALSE & shootng == TRUE ~ "Traps and Shooting",
+           traps == FALSE & aerial == FALSE & shootng == FALSE ~ "No Methods Listed"
+         )
+         ) |>
+  select(state, damage_decrease, control_efforts, before, after) |> 
+  group_by(control_efforts) |>
+  summarise(average_damage_decrease = mean(damage_decrease)) |> 
+  ggplot()+
+  geom_col(aes(x = control_efforts, y = average_damage_decrease), fill = "#BDFCB3", color = "black", stat = "identity")+
+  geom_text(aes(label = paste(as.character(round(average_damage_decrease, 1)), "%"), x= control_efforts, y =average_damage_decrease), vjust = 2, size = 8, family = "Cambria")+
+  coord_cartesian(ylim = c(70, NA))+
+  scale_y_continuous(breaks = c(70,75,80,85,90,95,100))+
+  labs(x = "Control Methods Used", y = "Percent Decrease in Crop Damages", title = "Decrease in Swine Related Crop Damage by Control Efforts Used")+
+  theme_minimal()+
+  theme(text = element_text(family = "Cambria"),
+        panel.grid.major.x = element_blank(),
+        panel.grid.minor.y = element_blank(),
+        title = element_text(size = 18, lineheight = 0.5),
+        plot.title = element_text(hjust = 0.5, size = 30),
+        axis.text.x = element_text(size = 19),
+        axis.text.y = element_text(size = 19)
+        )
+  
+```
+ 
+ 
