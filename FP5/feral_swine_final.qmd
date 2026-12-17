@@ -7,7 +7,7 @@ nocite: |
 format:
   html:
     mainfont: "serif"
-    code-fold: true
+    echo: false
     code-tools:
       source: true
       toggle: false
@@ -152,7 +152,7 @@ summary(lm_mod)
 border_swine <- land_swine |> filter(swine == 1) |> group_by() |> summarise()
 
 combined |> 
-  mutate(lm_pred = predict(lm_mod)) |> 
+  mutate(lm_pred = exp(predict(lm_mod))/(1+exp(predict(lm_mod)))) |> 
   filter(year_2020 == 5) |> 
   ggplot() +
   geom_sf(aes(fill = lm_pred), color = NA) +
@@ -250,8 +250,20 @@ From this map, we gathered that there really was no difference in feral swine pr
 
 Looking at our third research question (How effective are methods of remediation of feral swine?), we began to look for data covering different types of remediation efforts are used when handling feral swine presence. All the data sets we found where either only for a area (not nearly comparable to our study area) or did not include the data we desired. After some searching, we came across the USDA's Feral Swine Eradication and Control Pilot Program (FSEC). Managed by the USDA's Natural Resource Conservation Service and Animal and Plant Health Inspection Service, the goal of the program is ""(). Additionally the program started in 2020, which matched up with the time frame that we were looking at with the rest of our analysis. However, there was one problem: there was no readily accessible data about this project. To solve this issue, we read through the FSEC's final report published in 2025, and recorded information reported in an google sheets document, then, finally, exported the document as a csv.
 
+```{r}
+#| echo: false
+gt(head(read_csv("../data/raw/swine-management.csv", show_col_types = FALSE)))
+```
+
+Each row in this data set represents a county that participated in the FSEC pilot program. The data included the state that they are in, the previous damage done to crops (in USD) cause by feral swine for the state that the county is in, the percent of crops damaged by feral swine in the counties in that state that participated in the program before the program started, the percent of crops damaged by feral swine in the counties in that state that participated in the pilot program after the pilot program, whether traps were used in swine management efforts in the state, whether aerial removal (shooting swine from helicopters) was used in swine management efforts in the state, whether shooting was used in swine management efforts in the state, and the total costs to run the program in the state.
+
+With this area, we created a reference map to show the areas in which the FSEC program was implemented.
 
 ![](images/FSEC-reference-map.jpg)
+
+From this map, we can see the states that implemented the pilot program are in the southeastern United States (as well as a couple counties in Hawai'i, which are not represented in the map due to our focus on the contiguous United States). This lines up with what we initially observed with our data from the USDA's Feral Swine Damage Management Program, in which we learned that this area, as well as California, is the primary range of the United States feral swine problem. What we can also see from this map is that there are a fair amount of counties within the these states that are not a part of this program. This means that there is still potential for this program to grow to other counties.
+
+After looking at the range of the FSEC, we decided to look at the costs of the program. More specifically, the costs in comparison with the price of damages. If the cost outweighs the cost of the damages caused by feral swine, especially if not all the counties that have feral swine damages to crops are taking part in the program.
 ```{r}
 #| echo: false
 font_add(family = "Cambria", regular = "Cambria.ttc")
@@ -302,6 +314,11 @@ previous_damage <- swine_management |>
 program_costs + plot_spacer() +previous_damage + plot_layout(widths = c(5,0.01,5))
 
 ```
+
+In this plot, the side-by-side bar plots are comparing the top 5 largest costs for running the pilot program with the top 5 largest totals of feral swine related crop damages statewide. What is most striking about this graph is that even though Texas has the most damages reported (approximately \$1.5 billion in damages annually) it does not have the largest amount of spending on the FSEC pilot program. Instead, Alabama has the largest amount of spending on the program (totaling \$12.3 million). This is most likely due to the percent of crops that are damaged in each state. Texas had, on average, approximately 15% of its crops damaged due to feral swine; whereas, Alabama crops had, on average, approximately 30% of its crops damaged due to feral swine. Because Texas is larger, the 15% of damages resulted in larger financial damages, however, a larger percent of the revenue from crops is at risk fo Alabama, thus indicating a larger need for management efforts.
+
+Additionally, the graph shows the the costs for the project are generally lower than the total amounts of damages. This is good considering if the cost is more, then a large point of the project is not met. However, we must keep in mind that these costs are not covering the entirety of the state, meaning if the program is then applied to the entirety of the state, the costs are likely to increase. Additionally, this data only covers approximately 5 years. Often for large government projects like this, the start-up costs tend to be larger than the annual costs over time. The numbers shown in this graph allow for some wiggle room when applied to the whole state, thus showing that there is hope for the project's future success.
+
 
 ```{r}
 #| echo: false
