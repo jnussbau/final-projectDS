@@ -46,13 +46,15 @@ swine_management <- st_read("../data/clean/swine_management/swine_management.shp
 
 ## What are Feral Swine
 
-The Eurasian wild boar (*Sus scrofa*) is a species of pig that originate (as the name suggests) from Europe and Asia. They are weigh, on average somewhere between
+The Eurasian wild boar (*Sus scrofa*) is a species of pig that originate (as the name suggests) from Europe and Asia. They can weigh 150 - 600 lbs and prefer temperate regions. Common throughout Europe and Asia, these animals were brought to the Americas with the first colonial settlers in the 16th century. They typically live up to 10 years, having 5-6 offspring 1-2 times per year, on average. They are known to be very distruptive to ecosystems in the US, tearing up vegetation while digging for food and uprooting trees.
 
-The Eurasian For the sake of consistency with in our findings along with consistency with the language used literature concerning feral swine management, we will refer to these animals as feral swine from here on out. Currently, despite only being native to Europe and Asia, feral swine can now be found in many states with the majority of them living in the southwestern United States.
+For the sake of consistency with in our findings along with consistency with the language used literature concerning feral swine management, we will refer to these animals as feral swine from here on out. Currently, despite only being native to Europe and Asia, feral swine can now be found in many states with the majority of them living in the southwestern United States.
+
+They were introduced early in the colonial period of the Americas for game hunting and food. As an invasive species, they had no natural predators or limiting factors to their environment, so their population grew rapidly to over 6 million today. They range throughout much of the southern US as well as most of California. They are omnivorous, adaptable and large, making eradication tricky and their population very capable of surviving changing conditions. Surprisingly, there is also a population of feral swine living in Canada, although data about that population is very hard to find.
 
 ## Why Are Feral Swine a Problem?
 
-They are invasive, meaning they did not evolve in the Americas and have no natural predators here. They can root up crops and spread diseases. At an estimated 6 million feral swine living in the United States, it is not simple to just control and eradicate them. They have evolved to live in a multitude of climates and geographic regions. They also cause over $3 billion dollars a year in damages as estimated by the USDA.
+They are invasive, meaning they did not evolve in the Americas and have no natural predators here. They can root up crops and spread diseases. They have been estimated to have caused over $3 billion dollars a year in damages. Humans have been involved with moving their populations for gaming purposes as well, making the control of populations notably difficult. As an invasive species, they have no natural predators or other limiting factors, and can outcompete native species for resources, endangering them.
 
 Obviously with any invasive species, eradication raises ethical questions. We acknowledge that the existence and success of feral swine in the United States has been largely powered by human migration. The ethics of even the term "invasive" are very gray, as it is not the species fault, and they are not inherently more or less valuable than "native" species. Within this complexity, however, we are interested in the growth and extent of their population, and how people have tried to solve the issue through artificial means.
 
