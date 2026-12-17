@@ -12,4 +12,4 @@ Since two datasets are too big to push to GitHub, you will have to download them
 
 North American Political Boundaries: https://www.cec.org/north-american-environmental-atlas/political-boundaries-2021/
 
-National Land Cover Database(2025 Land Cover (CONUS): https://www.mrlc.gov/data
+National Land Cover Database (2025 Land Cover (CONUS): https://www.mrlc.gov/data
