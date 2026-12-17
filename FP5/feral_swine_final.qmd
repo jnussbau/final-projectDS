@@ -31,10 +31,10 @@ library(showtext)
 library(patchwork)
 
 # importing data
-swine <- read.csv("../data/clean/spatial_swine.csv")
-lower_48 <- st_read("../data/clean/lower_48.shp") |> select(GEOID) |> st_transform(5070)
+combined_counties <- st_read("../data/clean/combined_counties/combined_counties.shp")
+lower_48 <- st_read("../data/clean/lower_48/lower_48.shp") |> select(GEOID) |> st_transform(5070)
 climate <- read_csv("../data/clean/climate_county.csv")
-land_swine <- st_read("../data/clean/land_swine.shp") |> st_transform(5070)
+land_swine <- st_read("../data/clean/land_swine/land_swine.shp")|> st_transform(5070)
 states <- lower_48 |> 
   mutate(state = str_sub(GEOID, 1, 2)) |> 
   group_by(state) |> 
@@ -90,7 +90,7 @@ Each row in each table represents an average of that weather measurement across 
 
 Additionally, to learn more about the different land types that the feral swine may prefer, we pulled data from the United States Geological Survey's (USGS) National Land Cover Data Base to give us land cover data of the contiguous United States. This data was given to us in a raster format, as seen below.
 
-[Raster image of Saint Paul from NLCD](images/raster.png)
+![Raster image of Saint Paul from NLCD](images/raster.png)
 
 Finally, to explore removal efforts, we have data from the USDA Feral Swine Eradication and Control Pilot Program Final Report. The USDA initiated its Feral Swine Eradication and Control Pilot Program in 2020 and the report was published in 2025, which aligns well with the data we received from the USDA's National Feral Swine Damage Management Program. The Pilot Program Report is distributed in a PDF which does not include a table of the data. To be able to use this data, we read through the file and manually recorded the data using Google Sheets, then exported the data as a CSV.
 
@@ -253,11 +253,15 @@ Another big thing Dr. Davis brought up was the troubles in modeling growth of an
 
 Much of our analysis was completed in ArcGIS, by building maps. One of the things we were interested in was the cross-section between land type and feral swine presence. We wanted to see if they appeared to prefer a certain type of habitat, or not. The map below was made with ArcGIS and shows the most common land cover type by county, with the 2025 feral swine range overlayed on top of it.
 
-![Land Cover Map](images/land-cover.jpg)
+![Land cover map, aggregated by county](images/land-cover.jpg)
 
 From this map, we gathered that there really was no difference in feral swine presence depending on land cover type. In the south, they inhabit shrubland, cropland and forest alike. Even the wetland of the Carolinas have feral swine, according to the data. This is evidence of their adaptability and likely the challenge of controlling and removing them.
 
-Looking at our third research question (How effective are methods of remediation of feral swine?), we began to look for data covering different types of remediation efforts are used when handling feral swine presence. All the data sets we found where either only for a area (not nearly comparable to our study area) or did not include the data we desired. After some searching, we came across the USDA's Feral Swine Eradication and Control Pilot Program (FSEC). Managed by the USDA's Natural Resource Conservation Service and Animal and Plant Health Inspection Service, the goal of the program is ""(). Additionally the program started in 2020, which matched up with the time frame that we were looking at with the rest of our analysis. However, there was one problem: there was no readily accessible data about this project. To solve this issue, we read through the FSEC's final report published in 2025, and recorded information reported in an google sheets document, then, finally, exported the document as a csv.
+Looking at our third research question (How effective are methods of remediation of feral swine?), we began to look for data covering different types of remediation efforts are used when handling feral swine presence. All the data sets we found where either only for a area (not nearly comparable to our study area) or did not include the data we desired. After some searching, we came across the USDA's Feral Swine Eradication and Control Pilot Program (FSEC). Managed by the USDA's Natural Resource Conservation Service and Animal and Plant Health Inspection Service, the program says "With the
+high feral swine populations in the areas where the program
+was implemented, it seemed paramount that removing
+feral swine would be the best and first course of action for
+restoring damaged areas and preventing further damages" [@NRCS]. Additionally the program started in 2020, which matched up with the time frame that we were looking at with the rest of our analysis. However, there was one problem: there was no readily accessible data about this project. To solve this issue, we read through the FSEC's final report published in 2025, and recorded information reported in an google sheets document, then, finally, exported the document as a csv.
 
 ```{r}
 #| echo: false
@@ -330,7 +334,7 @@ In this plot, the side-by-side bar plots are comparing the top 5 largest costs f
 
 Additionally, the graph shows the the costs for the project are generally lower than the total amounts of damages. This is good considering if the cost is more, then a large point of the project is not met. However, we must keep in mind that these costs are not covering the entirety of the state, meaning if the program is then applied to the entirety of the state, the costs are likely to increase. Additionally, this data only covers approximately 5 years. Often for large government projects like this, the start-up costs tend to be larger than the annual costs over time. The numbers shown in this graph allow for some wiggle room when applied to the whole state, thus showing that there is hope for the project's future success.
 
-
+Our main goal for this section was to see how effective different methods of elimination and control were. As stated above, there were three methods of control: trapping, aerial removal, and shooting. What we observed in our data were four different groups: trapping-only programs; trapping and aerial removal programs; trapping, aerial removal, and shooting programs; and programs where no methods were listed. 
 ```{r}
 #| echo: false
 #| fig-cap: "Plot of the efficacy of the FSEC Pilot Program"
@@ -370,7 +374,17 @@ swine_management |>
 
 ```
 
+Here we can see that the programs with the greatest damage reduction were those that used all three removal techniques. The programs with the least damage reduction were the ones with no methods listed. What was shocking about this plot was how the trapping and aerial method seemed to be less effective than the trapping-only method. This is probably due to there being only one state to use this method (Missouri), whereas lots of states used the trapping-only method, so our data might be less accurate when analyzing the effects of this method.
+
+
+Finally, we wanted to see what the potential damage reduction might look like if the program was applied to the entire state. By using the previous damages in the state along with the percent damage reductions calculated from the percent of crops damaged before and after.
+
 ![Map of states by potential damage reduction](images/damage-reduction.jpg)
+
+This map looks at the damage reduction in terms of dollar amounts. The state that would potentially have the most damage reduction (assuming that the rates of reduction are the same for the whole state as they were for the pilot program areas) would be Louisiana, with a total of \$227.8 million of crops no longer being damaged by feral swine. In comparison. In contrast, the state that would have the least amount of reduction in swine-related damages would be Missouri, with only $560,000 of crops no longer being damaged by swine.  This, however, might not be accurate, since, as we have learned from Mark Davis, it is harder to control invasive species across a larger area than a smaller area.
+
+
+Overall, the outlook of the FSEC pilot program leaves us optimistic about the reduction of the feral swine population in the coming years.
 
 # Conclusions
 
@@ -392,6 +406,8 @@ We can likely say the most about the effectiveness of remediation methods of fer
 For this project, we only had access to 6 years of swine presence data by county. This means we did not have a good sense for where populations were more successful or more dense. Also, the validity of the data can be questioned, as some years would include seemingly random counties far away from where stable populations exist, according to most sources. This may potentially from inaccurate reporting, as this data is mostly collected via reports from local state or county departments. People may see a escaped domestic pig, and report it as a feral swine sighting.
 
 We ran into many limitations when attempting to model this data. The logistic regression seemed to be a pretty accurate model, but we know underlying it is the assumption that all of our observations are independent. We assume that this is very unlikely to be true, a county bordering one with feral swine is almost guaranteed to also have feral swine, by proximity. We were again also limited by the fact that our data only indicated presence, not how many feral swine were seen in that area. When trying to predict out a very long time, the lack of overall change in feral swine presence did not able our model to gain much of an understanding of how things progressed and changed over time.
+
+Within our FSEC Pilot Program data, we only had data for program-wide outcomes, which were mainly by state. This means we only had 12 data points to base a lot of our analysis on. For future work, working with data at the county level would be more helpful. Additionally, we only had data for the overarching trends of the program. Having year-by-year data along with what was changed year to year would also improve our analysis. 
 
 # References
 
