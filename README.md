@@ -7,6 +7,9 @@ found in their respective FP folder, and the final write up can be found in FP5.
 A gitignore file is included for the two data dependencies listed below.
 
 Data dependencies:
+
 Since two datasets are too big to push to GitHub, you will have to download them onto your machine directly, and place them in the data/raw folder
+
 North American Political Boundaries: https://www.cec.org/north-american-environmental-atlas/political-boundaries-2021/
+
 National Land Cover Database(2025 Land Cover (CONUS): https://www.mrlc.gov/data
