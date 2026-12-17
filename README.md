@@ -1,3 +1,5 @@
+Nico Thorn + Jack Nussbaum Data Science Capstone
+
 This is our capstone for Comp/Stat 456 Projects in Data Science
 We explore the habitat of invasive feral swine across the US. We tried to model their growth, explore their change and evaluate 
 damages and eradication. All raw data can be found in data/raw and is cleaned using the cleaning.R file. Completed FP assignments are
