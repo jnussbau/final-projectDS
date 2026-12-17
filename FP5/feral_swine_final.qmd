@@ -8,6 +8,7 @@ format:
   html:
     mainfont: "serif"
     echo: false
+    warning: false
     code-tools:
       source: true
       toggle: false
@@ -69,7 +70,6 @@ Obviously with any invasive species, eradication raises ethical questions. We ac
 For our swine data, we contacted Micheal Glow, a wildlife biologist from the United States Department of Agriculture's (USDA) National Feral Swine Damage Management Program, for access to data on feral swine. After talking with him, we acquired six csv files of swine presence data.
 
 ```{r}
-#| echo: false
 # Example of  the swine csvs we got from the USDA's National Feral Swine Damage Management Program
 gt(head(read_csv("../data/raw/swine-counties/counties_2020.csv", show_col_types = FALSE)))
 ```
@@ -90,12 +90,11 @@ Each row in each table represents an average of that weather measurement across 
 
 Additionally, to learn more about the different land types that the feral swine may prefer, we pulled data from the United States Geological Survey's (USGS) National Land Cover Data Base to give us land cover data of the contiguous United States. This data was given to us in a raster format, as seen below.
 
-**Insert Raster Image Here**
+[Raster image of Saint Paul from NLCD](images/raster.png)
 
 Finally, to explore removal efforts, we have data from the USDA Feral Swine Eradication and Control Pilot Program Final Report. The USDA initiated its Feral Swine Eradication and Control Pilot Program in 2020 and the report was published in 2025, which aligns well with the data we received from the USDA's National Feral Swine Damage Management Program. The Pilot Program Report is distributed in a PDF which does not include a table of the data. To be able to use this data, we read through the file and manually recorded the data using Google Sheets, then exported the data as a CSV.
 
 ```{r}
-#| echo: false
 gt(head(read_csv("../data/raw/swine-management.csv", show_col_types = FALSE)))
 ```
 
@@ -125,13 +124,13 @@ Some final data processing was done in ArcGIS, such as dissolving and spatial jo
 
 Our early exploration of the data focused on the changes between 2021 and 2025. We had swine presence data for each county in the US during this period. We made a few maps, including the one below, to take a look at where feral swine are moving, or where remediation efforts had been sucessful. On this, we noted that eastern Oregon and Hawai'i appeared to have successful removal, and eastern New Mexico might have more presence. Unfortunately, we just have presence, not population figures about this species, so we were ultimately not able to conclude much about the population. 
 
-![Changes in Swine Presence](images/map-4.jpg)
+![Map of changes in swine presence, 2020 to 2025](images/map-4.jpg)
 
 During this project, we talked to Dr. Laura Van Riper, the invasive terrestrial director at the Minnesota DNR. While Minnesota does not have or have risk of feral swine, she was helpful in giving some advice about how people in her field think about mediating feral swine. She noted that humans have a large effect on moving invasive species around, and can create wide uncertainty with controlling a habitat. She had also mentioned how it was important to try to assess damages stemming from invasive species in dollars. 
 
 We took this into consideration when building our maps about crops. We wanted to include crops as a measure of the risk feral swine pose to the landscape. They inhabit areas that are primarily used for cropland, which employs many Americans and provides an important economic export. This informed our decision to make a map of wheat, corn and soy production across the United States in terms of value, not bushels. 
 
-![Crop Map](images/crop-map.jpg)
+![Map of the value of wheat, corn and soy by county](images/crop-map.jpg)
 
 While feral swine currently inhabit areas that produce these major cash crops, there appears to be serious risk if feral swine were to move into the midwest. Much of the US's crop export is produced here, and feral swine have been an issue for farmers already. We wanted to know how much this area was at risk by modeling the data and attempting to predict for the future.
 
@@ -141,6 +140,8 @@ While feral swine currently inhabit areas that produce these major cash crops, t
 We wanted to build a model to see if we could predict feral swine migration patterns based on the data we had. For comparison, we started with a standard logistic regression using climate factors and land cover to predict the log(odds) of swine presence. In the map of the predictions below, the model does a reasonably good job of predicting feral swine. In blue is the actual range, and a deeper red color denotes a higher expected likelihood of feral swine. Even with the prediction appearing well-fitting, we assume that there is not independence, as areas close to feral swine are more liekly to have feral swine.
 
 ```{r}
+#| fig-cap: "Map of the predictions from the logistic regression model for 2025"
+
 combined <- land_swine |> 
   left_join(climate, by = join_by(GEOID)) |> 
   mutate(year_2020 = year - 2020) |> 
@@ -151,7 +152,7 @@ log_mod <- glm(swine ~ dailymax2125 + precip2125 + land_cover + year_2020, data 
 
 summary(log_mod)
 
-border_swine <- land_swine |> filter(swine == 1) |> group_by() |> summarise()
+border_swine <- land_swine |> filter(year == 2025, swine == 1) |> group_by() |> summarise()
 
 combined |> 
   mutate(log_pred = exp(predict(log_mod))/(1+exp(predict(log_mod)))) |> 
@@ -173,6 +174,8 @@ Thus, we wanted to turn to a different tool to handle all of this correlation. W
 
 
 ```{r}
+#| fig-cap: "Map of queen neighborhood structure for counties of Maine"
+
 maine <- combined |> 
   filter(str_detect(GEOID, "23[0-9][0-9][0-9]"))
 nb <- poly2nb(maine, queen = TRUE)
@@ -196,6 +199,8 @@ ggplot() +
 The SAR model will then take the outcomes of the neighbors to help to predict errors within the data. Essentially, it accounts for spatial autocorrelation by fitting a logistic regression with a specified covariance matrix, based on the outcome values of the neighbors.
 
 ```{r}
+#| fig-cap: "Map of the predictions from the SAR model for 2025"
+
 nb <- poly2nb(combined, queen = TRUE)
 listW <- nb2listw(nb, style = 'W')
 
@@ -223,6 +228,8 @@ summary(sar_mod)
 We really struggled to predict growth in feral swine over time with this model. Our data only goes back to 2020, and the overall range of feral swine has not changed very drastically. It would be more interesting if we had data going back further, or data that had more overall variation. Since there is not very much variation, there just isn't a lot of information to pull from a model like this. Even pushing the date out 80 years until 2100 does not really help us see the picture in any better way.
 
 ```{r}
+#| fig-cap: "Map of the predictions from the SAR model for 2100"
+
 combined |> 
   mutate(year_2020 = 80) |> 
   mutate(sar_pred = as.numeric(predict(sar_mod))) |> 
@@ -267,6 +274,8 @@ From this map, we can see the states that implemented the pilot program are in t
 
 After looking at the range of the FSEC, we decided to look at the costs of the program. More specifically, the costs in comparison with the price of damages. If the cost outweighs the cost of the damages caused by feral swine, especially if not all the counties that have feral swine damages to crops are taking part in the program.
 ```{r}
+#| fig-cap: "Plot of associated costs with the FSEC pilot program"
+
 #| echo: false
 font_add(family = "Cambria", regular = "Cambria.ttc")
 showtext_auto()
@@ -324,6 +333,8 @@ Additionally, the graph shows the the costs for the project are generally lower 
 
 ```{r}
 #| echo: false
+#| fig-cap: "Plot of the efficacy of the FSEC Pilot Program"
+
 swine_management |>
   distinct(state,before,after,.keep_all = TRUE) |> 
   mutate(damage_decrease = (before-after)/before*100,
@@ -359,7 +370,7 @@ swine_management |>
 
 ```
 
-![](images/damage-reduction.jpg)
+![Map of states by potential damage reduction](images/damage-reduction.jpg)
 
 # Conclusions
 
@@ -374,6 +385,13 @@ As for the first question, using the swine presence data from the USDA we were a
 Also, in our model building, we found that feral swine tended to live in warmer climates, with both the logistic regression and SAR model. Unfortunately, we do not know if this was due to them just being introduced to the American south originally, or their preference. We do know that there are populations of feral swine that live in Canada, where it is notably cooler on average compared to this population. We are less confident in their affinity to warmer climates, compared to cooler ones. Overall, for the first two research questions, we are unable to conclude much. Our attempt at modeling, with both OLS and SAR models encountered some difficulties in gathering any conclusions.
 
 We can likely say the most about the effectiveness of remediation methods of feral swine. The FSEC program shows significant results, that eradication of feral swine by shooting has reduced damages to crops by a large margin. With so much uncertainty around their migration, the one optimistic revelation in this project is that eradication efforts have been quite effective. With the knowledge shared by Dr. Van Riper at the Minnesota DNR, even a state like Minnesota, which is very unlikely to see feral swine soon, they have a very detailed plan on what to do. Dr. Davis mentioned that invasive species carry many unknowns, but typically are adaptable, hardy species. They also may evolve to live in different habitats or evade eradication efforts by humans.
+
+
+## Limitations
+
+For this project, we only had access to 6 years of swine presence data by county. This means we did not have a good sense for where populations were more successful or more dense. Also, the validity of the data can be questioned, as some years would include seemingly random counties far away from where stable populations exist, according to most sources. This may potentially from inaccurate reporting, as this data is mostly collected via reports from local state or county departments. People may see a escaped domestic pig, and report it as a feral swine sighting.
+
+We ran into many limitations when attempting to model this data. The logistic regression seemed to be a pretty accurate model, but we know underlying it is the assumption that all of our observations are independent. We assume that this is very unlikely to be true, a county bordering one with feral swine is almost guaranteed to also have feral swine, by proximity. We were again also limited by the fact that our data only indicated presence, not how many feral swine were seen in that area. When trying to predict out a very long time, the lack of overall change in feral swine presence did not able our model to gain much of an understanding of how things progressed and changed over time.
 
 # References
 
