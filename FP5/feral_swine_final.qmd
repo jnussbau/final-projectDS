@@ -136,7 +136,7 @@ While feral swine currently inhabit areas that produce these major cash crops, t
 
 # Model Building
 
-We wanted to build a model to see if we could predict feral swine migration patterns based on the data we had. For comparison, we started with a standard logistic regression using climate factors and land cover to predict the log(odds) of swine presence.
+We wanted to build a model to see if we could predict feral swine migration patterns based on the data we had. For comparison, we started with a standard logistic regression using climate factors and land cover to predict the log(odds) of swine presence. In the map of the predictions below, the model does a reasonably good job of predicting feral swine. In blue is the actual range, and a deeper red color denotes a higher expected likelihood of feral swine. Even with the prediction appearing well-fitting, we assume that there is not independence, as areas close to feral swine are more liekly to have feral swine.
 
 ```{r}
 combined <- land_swine |> 
@@ -144,28 +144,28 @@ combined <- land_swine |>
   mutate(year_2020 = year - 2020) |> 
   filter(!is.na(dailymax2125))
 
-lm_mod <- glm(swine ~ dailymax2125 + precip2125 + land_cover + year_2020, data = combined,
+log_mod <- glm(swine ~ dailymax2125 + precip2125 + land_cover + year_2020, data = combined,
               family = binomial())
 
-summary(lm_mod)
+summary(log_mod)
 
 border_swine <- land_swine |> filter(swine == 1) |> group_by() |> summarise()
 
 combined |> 
-  mutate(lm_pred = exp(predict(lm_mod))/(1+exp(predict(lm_mod)))) |> 
+  mutate(log_pred = exp(predict(log_mod))/(1+exp(predict(log_mod)))) |> 
   filter(year_2020 == 5) |> 
   ggplot() +
-  geom_sf(aes(fill = lm_pred), color = NA) +
+  geom_sf(aes(fill = log_pred), color = NA) +
   scale_fill_gradient(low = "white", high = "maroon") +
    geom_sf(data = states, color = "black", fill = NA) +
   geom_sf(data  = border_swine, color = "navy", size = 1.5, fill = NA) +
   ggthemes::theme_map() +
-  labs(title = "Predictions from OLS model (2025)",
+  labs(title = "Predictions from logistic regression (2025)",
        fill = "Expected probability of swine") +
   theme(legend.position = "bottom")
 ```
 
-We can take away that land cover types impact where the feral swine might choose to live, since all types besides developed, showed a positive coefficient estimate, reflecting that feral swine were more likely to inhabitat that land type compared to the baseline(cropland). Temperature had a slight positive relationship as well, increasing the log(odds) of presence by about 0.4 for each 1 degree increase in daily maximum temperature. We cannot tell much from the standard errors, as we assume that these observations are heavily correlated with one another.
+From this model, we can take away that land cover types impact where the feral swine might choose to live, since all types besides developed, showed a positive coefficient estimate, reflecting that feral swine were more likely to inhabitat that land type compared to the baseline(cropland). Temperature had a slight positive relationship as well, increasing the log(odds) of presence by about 0.4 for each 1 degree increase in daily maximum temperature. We cannot tell much from the standard errors, as we assume that these observations are heavily correlated with one another.
 
 Thus, we wanted to turn to a different tool to handle all of this correlation. We know that feral swine are terrestrial species, are will not "jump" between regions unless humans move them around. To handle this, we also wanted to build a simultaneous autoregressive model (SAR), which will help to factor this into the model. We chose to use a queen neighborhood structure, putting each county that shares at least one point with another as neighbors. Below we have included a map of the neighbors of Maine to simplify the map. Each county in the US has at least one neighbor, and our model will account for whether swine were present in its neighbors to help predict.
 
